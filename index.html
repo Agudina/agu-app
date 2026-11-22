@@ -638,6 +638,23 @@ const VIEWS = {
       <div class="row"><div class="l">Last event</div><div class="r wrap muted">${esc(ev || "–")}</div></div>
       <div class="sub">Wage copies at the same %. Friday close leaves these trades alone. 4% per-trade ceiling and the 25% account cap apply.</div></div>`;
     }
+    const so = c.so;   // V26 (20 Nov 2026): SELLOFF HEDGE
+    if (so) {
+      const [live, rk, son, since, why, vix, v5, nd, deep, age, op, hr, hcap, ev, nd2] = so;
+      const st = !live ? ["OFF -- paper only", "r"] : son ? ["SELLOFF ON -- shorts held", "g"] : ["armed -- waiting for a selloff", "y"];
+      h += `<div class="card"><h2>Selloff hedge <span class="muted" style="text-transform:none;font-weight:400">· 4h account 9019014</span></h2>
+      <div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>Status <span class="pill ${st[1]}">${esc(st[0])}</span></span><span class="sub">ON when 3+ of the 8 indices are 3% below their 50-day and VIX is above 20 and rising → SELL the indices; OFF when fear fades. Your dip edges keep trading.</span></div>
+        <div class="r"><button class="btn ${live ? "ghost" : ""}" onclick='send({a:"soff_on",v:${!live}}, "${live ? "Turn the selloff hedge OFF? (open shorts close at the next daily decision)" : "Turn the selloff hedge ON? (index shorts are held while a broad selloff is building)"}")'>${live ? "Turn off" : "Turn on"}</button></div></div>
+      ${slider("sor", rk, 0.5, 4, 0.5, "Risk per short %", `send({a:"soff_risk",v:+document.getElementById("sor").value}, "Set the selloff hedge risk to "+document.getElementById("sor").value+"% per short?")`)}
+      <div class="row"><div class="l">Selloff</div><div class="r"><span class="pill ${son ? "r" : ""}">${son ? "ON" : "off"}</span> ${son && since ? `<span class="muted">since ${esc(since)}</span>` : ""}</div></div>
+      <div class="row"><div class="l">Checks</div><div class="r wrap">${nd == null ? "–" : nd} of 8 indices deep${(deep || []).length ? ` <span class="muted">(${deep.map(esc).join(", ")})</span>` : ""} · VIX ${vix ?? "–"} <span class="muted">vs 5-day ${v5 ?? "–"}</span></div></div>
+      <div class="row"><div class="l">Last decision</div><div class="r wrap muted">${esc(why || "– (first decision after the next daily close, 22:40 UTC)")}</div></div>
+      <div class="row"><div class="l">Open shorts</div><div class="r wrap">${(op || []).length ? op.map(o => `${esc(o[0])} <span class="${o[1] >= 0 ? "" : "neg"}">${o[1] == null ? "–" : money(o[1])}</span>`).join(" · ") : `<span class="muted">none</span>`}</div></div>
+      <div class="row"><div class="l">Hedge risk</div><div class="r">${hr == null ? "–" : hr + "%"} of ${hcap || "–"}% <span class="muted">· separate from the edges' cap</span></div></div>
+      <div class="row"><div class="l">Trader</div><div class="r">${age == null ? `<span class="neg">not running / not built</span>` : `<span class="muted">${age} min ago · ${nd2 || 0} decision(s) logged</span>`}</div></div>
+      <div class="row"><div class="l">Last event</div><div class="r wrap muted">${esc(ev || "–")}</div></div>
+      <div class="sub">2.5% per short at a 3× daily-volatility stop · NAS100 / US30 skipped while the account is small (minimum lot above 4%) · held over weekends · wage copies.</div></div>`;
+    }
     h += `<div class="card"><h2>Move a pair to shadow</h2><div class="ctl"><select id="ss"><option>DL1</option><option>1D</option><option>4h</option></select><input id="sy" placeholder="e.g. AUDJPY" style="flex:1;min-width:0;padding:7px;border-radius:8px;border:0;background:rgba(127,127,127,.15);color:var(--text)"><button class="btn" onclick='const s=document.getElementById("ss").value,y=document.getElementById("sy").value.trim().toUpperCase(); if(/^[A-Z0-9]{5,7}$/.test(y)) send({a:"shadow",sys:s,sym:y}, "Move "+s+" "+y+" to SHADOW (no trading)?")'>Shadow</button></div></div>`;
     h += `<div class="muted" style="text-align:center">Every change asks you first, is checked again by the bot on your PC, and is logged.</div>`;
     return h;
