@@ -638,6 +638,27 @@ const VIEWS = {
       <div class="row"><div class="l">Last event</div><div class="r wrap muted">${esc(ev || "–")}</div></div>
       <div class="sub">Wage copies at the same %. Friday close leaves these trades alone. 4% per-trade ceiling and the 25% account cap apply.</div></div>`;
     }
+    const de = c.de;   // V27 (26 Nov 2026): DAILY EDGES run by AguRedMidTrader (label RMID)
+    if (de) {
+      const [ra, pu, go] = de;
+      const pill = on => `<span class="pill ${on ? "g" : "r"}">${on ? "LIVE" : "OFF"}</span>`;
+      const tog = (act, on, name) => `<button class="btn ${on ? "ghost" : ""}" onclick='send({a:"${act}",v:${!on}}, "${on ? "Turn " + name + " OFF? (no new trades; open ones run to their exit)" : "Turn " + name + " ON? (traded on the 4h account, wage copies)"}")'>${on ? "Turn off" : "Turn on"}</button>`;
+      h += `<div class="card"><h2>Daily edges <span class="muted" style="text-transform:none;font-weight:400">· RMID · 4h account 9019014</span></h2>
+      <div class="sub">All BUY after the daily close (22:00 UTC), held over weekends to a fixed exit, executed by AguRedMidTrader. One RMID trade per symbol: if one is open (any of these or 4-Red Middle), a new signal on that symbol is skipped.</div>`;
+      if (ra) h += `<div class="row" style="margin-top:8px"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span><b>Rally start</b> ${pill(ra[0])}</span><span class="sub">First close 3%+ above the 50-day within 20 closes of a 3%+ deep close, VIX ≤ 25 → hold 10 days · live: ${esc((ra[2] || []).join(", ") || "–")}</span></div><div class="r">${tog("rally_on", ra[0], "Rally start")}</div></div>
+      ${slider("rar", ra[1], 0.5, 4, 0.5, "Rally risk per trade %", `send({a:"rally_risk",v:+document.getElementById("rar").value}, "Set Rally start risk to "+document.getElementById("rar").value+"% per trade?")`)}
+      <div class="row"><div class="l">Last check</div><div class="r wrap muted">${esc(ra[3] || "–")} · ${ra[4] || 0} record(s)</div></div>`;
+      if (pu) h += `<div class="row" style="margin-top:8px"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span><b>Index pullback</b> ${pill(pu[0])}</span><span class="sub">In a rally, first close 6% below the rally high while still above the 50-day → hold 5 days · 8 indices · stop ${pu[2] ?? 3}× ATR</span></div><div class="r">${tog("pull_on", pu[0], "Index pullback")}</div></div>
+      ${slider("pur", pu[1], 0.5, 4, 0.5, "Pullback risk per trade %", `send({a:"pull_risk",v:+document.getElementById("pur").value}, "Set Index pullback risk to "+document.getElementById("pur").value+"% per trade?")`)}
+      <div class="row"><div class="l">Last check</div><div class="r wrap muted">${esc(pu[3] || "– (first check after the next daily close, 22:45 UTC)")} · ${pu[4] || 0} record(s)</div></div>`;
+      if (go) { const rules = [["GPB", "Pullback", "6% below the rally high · 5 d"], ["GDEEP", "Deep", "6%+ below the 50-day · 10 d"], ["GTURN", "Turn", "3%+ below + sharp up day · 5 d"]];
+        h += `<div class="row" style="margin-top:8px"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span><b>Gold edges</b> ${pill(go[0])}</span><span class="sub">XAUUSD · one gold trade at a time · if two fire the same day: Turn, then Deep, then Pullback</span></div><div class="r">${tog("gedge_on", go[0], "the gold edges")}</div></div>
+        ${rules.map(([k, n, d], i) => { const on = (go[1] || []).includes(k), rk = (go[2] || {})[k];
+          return `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${n} <span class="pill ${on ? "g" : ""}">${on ? "live" : "paper"}</span></span><span class="sub">${d}</span></div><div class="r"><button class="btn ${on ? "ghost" : ""}" onclick='send({a:"gedge_rule",rule:"${k}",v:${!on}}, "${on ? "Put gold " + n + " to PAPER only?" : "Make gold " + n + " LIVE?"}")'>${on ? "To paper" : "Go live"}</button></div></div>
+          ${slider("gor" + i, rk, 0.5, 4, 0.5, n + " risk %", `send({a:"gedge_risk",rule:"${k}",v:+document.getElementById("gor${i}").value}, "Set gold ${n} risk to "+document.getElementById("gor${i}").value+"% per trade?")`)}`; }).join("")}
+        <div class="row"><div class="l">Last check</div><div class="r wrap muted">${esc(go[3] || "– (first check after the next daily close, 22:50 UTC)")} · ${go[4] || 0} record(s)</div></div>`; }
+      h += `<div class="sub">Open RMID trades are listed in the 4-Red Middle card. 4% per-trade ceiling (skipped if the smallest lot is bigger) and the 25% account cap apply. A Telegram message comes with every signal.</div></div>`;
+    }
     const so = c.so;   // V26 (20 Nov 2026): SELLOFF HEDGE
     if (so) {
       const [live, rk, son, since, why, vix, v5, nd, deep, age, op, hr, hcap, ev, nd2] = so;
