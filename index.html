@@ -74,7 +74,7 @@
 <script>
 const TG = window.Telegram && window.Telegram.WebApp;
 if (TG) { TG.ready(); TG.expand(); }
-const TABS = [["home","Home"],["ask","Ask"],["acct","Accounts"],["shadow","Shadow"],["wk","Weekly"],["edges","Edges"],["mkt","Agu Zones"],["calc","Calc"],["res","Research"],["wage","Wage"],["ctl","Controls"],["sys","System"],["cmds","Commands"],["learn","Learn SQL"]];
+const TABS = [["home","Home"],["ask","Ask"],["acct","Accounts"],["shadow","Shadow"],["wk","Weekly"],["edges","Edges"],["mkt","Agu Zones"],["gold","Gold"],["fx","FX"],["crypto","Crypto"],["calc","Calc"],["res","Research"],["wage","Wage"],["ctl","Controls"],["sys","System"],["cmds","Commands"],["learn","Learn SQL"]];
 let S = null, tab = "home";
 // V10: Agu Zones backtest detail (static -- research\\zone_detail.json, 1 Nov 2026). Row = [zone, trades, avg bp, t, 1st half, 2nd half, win %, reversed bp, buys %]
 const ZONEDATA = {"1D":{"groups":{"All pairs":{"rows":[["more than 3% below",214,20.8,2.3,21.9,18.8,50,-37.0,100],["1.5-3% below",300,-5.7,-1.1,-4.9,-7.1,45,-0.7,100],["0-1.5% below",196,-9.6,-2.1,-13.1,-6.8,46,-2.5,98],["0-1.5% above",184,2.0,0.4,-6.2,4.6,52,-6.7,3],["1.5-3% above",272,-1.0,-0.2,-7.4,2.9,51,-10.3,0],["more than 3% above",188,14.8,2.0,13.1,19.6,55,-21.1,0]],"n":1354,"all":2.8,"t":1.1},"Non-EUR FX":{"rows":[["more than 3% below",141,13.1,1.2,3.2,31.2,46,-32.8,100],["1.5-3% below",214,-4.8,-0.9,-8.7,1.9,46,-1.0,100],["0-1.5% below",124,-7.9,-1.3,-11.9,-5.0,50,-4.6,98],["0-1.5% above",128,8.2,1.4,-1.3,11.1,56,-11.7,2],["1.5-3% above",187,-0.8,-0.2,-10.7,4.2,51,-8.5,0],["more than 3% above",98,14.4,1.4,10.2,35.5,55,-18.3,0]],"n":892,"all":2.4,"t":0.8},"EUR pairs":{"rows":[["more than 3% below",31,44.3,2.6,45.3,42.0,71,-54.1,100],["1.5-3% below",68,-20.6,-2.5,-19.0,-23.0,35,12.6,100],["0-1.5% below",61,-7.7,-1.1,-10.1,-4.9,41,2.1,100],["0-1.5% above",50,-6.5,-0.9,-8.7,-5.9,48,0.1,0],["1.5-3% above",58,-4.9,-0.5,-5.1,-4.7,45,-9.1,0],["more than 3% above",39,27.6,2.0,24.7,32.2,64,-39.2,0]],"n":307,"all":-0.1,"t":-0.0},"Indices":{"rows":[["more than 3% below",42,29.1,1.0,68.3,-34.7,48,-36.4,100],["1.5-3% below",18,40.2,1.1,96.9,-48.9,67,-44.9,100],["0-1.5% below",11,-39.4,-1.5,-96.6,-26.7,27,-3.1,100],["0-1.5% above",6,-58.5,-3.3,-67.0,-54.3,0,52.4,33],["1.5-3% above",27,5.6,0.3,1.7,11.3,59,-23.9,0],["more than 3% above",51,5.9,0.4,11.9,-5.0,47,-11.6,0]],"n":155,"all":10.4,"t":0.9}},"period":"Nov 2020 - Oct 2026","hold":"held to the Friday close"},"DL1":{"groups":{"All pairs":{"rows":[["more than 3% below",165,32.7,2.9,25.8,39.0,61,-53.4,100],["1.5-3% below",203,-3.6,-0.5,-7.7,1.4,50,-3.3,100],["0-1.5% below",77,1.8,0.2,-7.9,7.0,53,-8.4,97],["0-1.5% above",74,-7.7,-1.1,-9.6,-7.0,46,0.3,0],["1.5-3% above",201,7.7,1.3,-3.7,14.3,50,-15.2,0],["more than 3% above",227,2.5,0.3,-1.8,13.9,51,-19.1,0]],"n":947,"all":6.7,"t":1.9},"Non-EUR FX":{"rows":[["more than 3% below",117,29.8,2.5,15.9,42.9,60,-43.9,100],["1.5-3% below",174,-0.6,-0.1,-8.4,9.0,53,-6.5,100],["0-1.5% below",67,8.9,0.9,4.6,11.3,57,-16.2,99],["0-1.5% above",61,-11.2,-1.4,-6.9,-13.2,46,3.6,0],["1.5-3% above",160,9.8,1.5,-5.5,18.1,51,-16.0,0],["more than 3% above",154,-3.2,-0.4,-7.0,20.8,47,-12.4,0]],"n":733,"all":6.0,"t":1.6},"EUR pairs":{"rows":[["more than 3% below",13,50.7,1.7,55.5,46.5,69,-85.9,100],["1.5-3% below",22,-7.2,-0.4,-27.1,16.7,32,10.2,100],["0-1.5% below",6,-20.7,-0.7,-58.6,-13.2,33,20.8,100],["0-1.5% above",13,8.9,0.6,-34.8,16.9,46,-15.4,0],["1.5-3% above",33,-14.7,-1.0,-7.8,-19.7,39,3.3,0],["more than 3% above",27,18.8,1.1,25.3,0.3,63,-50.2,0]],"n":114,"all":4.5,"t":0.5},"Indices":{"rows":[["more than 3% below",35,35.9,1.0,50.0,24.0,60,-73.0,100],["1.5-3% below",7,-66.3,-1.0,91.2,-184.4,43,30.7,100],["0-1.5% below",4,-83.1,-1.8,-132.5,-33.7,25,68.8,75],["0-1.5% above",0,null,null,null,null,null,null,null],["1.5-3% above",8,56.2,1.7,34.9,77.4,75,-70.3,0],["more than 3% above",46,12.0,0.5,10.5,12.5,54,-20.9,0]],"n":100,"all":14.6,"t":0.9}},"period":"Feb 2021 - Oct 2026","hold":"held to the Friday close"},"4h":{"groups":{"Both indices":{"rows":[["more than 3% below",57,42.5,2.5,47.6,37.2,67,-48.4,86],["1.5-3% below",41,18.8,1.6,20.4,17.5,61,-24.9,76],["0-1.5% below",71,15.8,1.4,24.7,8.1,68,-21.9,90],["0-1.5% above",89,-2.8,-0.3,-9.5,3.3,54,-3.4,60],["1.5-3% above",69,3.4,0.4,1.6,7.1,49,-9.5,25],["more than 3% above",134,6.7,0.7,0.6,15.8,46,-12.7,16]],"n":461,"all":11.3,"t":2.5},"UK100":{"rows":[["more than 3% below",16,38.1,1.4,38.1,null,75,-44.3,100],["1.5-3% below",22,16.1,1.2,19.9,15.0,68,-22.3,73],["0-1.5% below",56,18.8,2.3,26.0,14.8,71,-25.0,96],["0-1.5% above",78,-0.6,-0.1,-15.8,13.2,54,-5.6,62],["1.5-3% above",46,0.7,0.1,-1.6,4.6,50,-6.9,15],["more than 3% above",40,8.3,0.9,10.1,-27.0,48,-14.5,0]],"n":258,"all":9.0,"t":2.3},"JPN225":{"rows":[["more than 3% below",41,44.2,2.0,59.2,37.2,63,-50.0,80],["1.5-3% below",19,22.0,1.1,20.6,25.9,53,-27.9,79],["0-1.5% below",15,4.7,0.1,22.8,-112.9,53,-10.6,67],["0-1.5% above",11,-18.2,-0.4,37.3,-64.4,55,12.3,45],["1.5-3% above",23,9.0,0.5,7.1,14.1,48,-14.8,43],["more than 3% above",94,6.1,0.5,-8.1,17.5,45,-12.0,22]],"n":203,"all":14.2,"t":1.6}},"period":"Oct 2025 - Oct 2026","hold":"its own 8-hour trades (halves = SELECT / TEST)"}};
@@ -539,6 +539,144 @@ const VIEWS = {
       <div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><b>SQL</b> <span class="pill">after your 4 homework questions</span><span class="sub">SELECT record, COUNT(*), AVG(bp) FROM shadow_trades WHERE week = '${esc(w.w)}' GROUP BY record;</span></div></div>
       <div class="sub">All three read the same trades: agu.db (SQL), the weekly .xlsx (Excel) and weekly\\data (Power BI).${w.xl && !w.xl.endsWith(".xlsx") ? " Excel: " + esc(w.xl) : ""}</div>
       <div style="margin-top:8px">${build}</div></div>`;
+    return h;
+  },
+  gold() {   // V29 (29 Nov 2026, Agu): GOLD tab -- every gold edge, live and paper, the deep dip warning and the turn watch
+    const G = S.g2 || {}, W = G.w, de = (S.ctl || {}).de, go = de ? de[2] : null, rm = (S.ctl || {}).rm, cnt = G.n || {};
+    const live = go ? (go[1] || []) : [], rk = go ? (go[2] || {}) : {}, on = go ? go[0] : false;
+    const fx = (v, d = 1) => v == null ? "–" : (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const usd = v => v == null ? "–" : "$" + fx(v, 0);
+    const P = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
+    const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
+    const gap = W ? W[4] : null;
+    let h = how("how-gold", "Everything gold in one place. TOP: where gold is now and what the next daily close needs for a TURN. DEEP DIP (6%+ below the 50-day) is a WARNING, not a trade: bigger swings both ways -- wait for the turn. LIVE = real money on the 4h account (gold's smallest trade is 1 oz, so signals are recorded but skipped until the account is about $5,000). PAPER = tracked with no money, judged at 30 trades. Change live / paper / risk in Controls.");
+    // 1. now
+    const zone = !W ? ["no check yet", ""] : W[1] ? ["⚠️ DEEP DIP", "r"] : W[0] ? ["turn zone (3%+ below)", "y"] : gap > 0 ? ["above the 50-day", "g"] : ["0-3% below", ""];
+    h += `<div class="grid2"><div class="kpi"><span class="muted">Gold close ${esc(G.t || "")}</span><span class="big">${W ? fx(W[3]) : "–"}</span></div>
+      <div class="kpi"><span class="muted">vs 50-day</span><span class="big ${gap > 0 ? "pos" : gap < 0 ? "neg" : ""}">${gap == null ? "–" : sgn(gap, 1) + "%"}</span><span>${P(zone[0], zone[1])}</span></div></div>`;
+    if (W && W[1]) h += `<div class="card alert"><h2>⚠️ Deep dip warning</h2>
+      ${row(`Day <b>${W[2] ?? "?"}</b> in the deep zone`, P(W[2] === 1 ? "NEW" : "ongoing", "r"), "gold 6%+ below its 50-day")}
+      <div class="sub">Bigger swings BOTH ways here (2008 turns: -601 / +1,049 bp). Do NOT buy the dip itself (Deep is paper). The TURN is the trade, and the stop matters most in this zone.</div></div>`;
+    // 2. turn watch
+    const ckAge = G.ck ? (Date.parse(S.t.replace(" ", "T") + "Z") - Date.parse(G.ck + "Z")) / 3600000 : null;
+    const stale = ckAge != null && ckAge > 30 && !/weekend/.test(G.why || "");
+    h += `<div class="card"><h2>Turn watch <span class="muted" style="text-transform:none;font-weight:400">· the next daily close</span></h2>`;
+    if (!W) h += `<div class="muted">No turn watch yet -- it comes after the next daily close (22:50 UTC) once gold_live V1.3 runs.</div>`;
+    else if (!W[0]) h += `<div class="muted">Gold is not 3% below its 50-day -- no turn possible yet.</div>`;
+    else h += row("Gold's normal daily move", `${W[5] == null ? "–" : fx(W[5] / 1.5, 2) + "%"}`, "20-day average size, up and down days")
+      + row("<b>Turn bar</b> (1.5 × normal)", `<b>${sgn(W[5], 2)}%</b>`, "ONE daily close up at least this much")
+      + row("<b>Close needed</b>", `<b>${fx(W[6])}</b>`, "at or above, at the 22:00 UTC close")
+      + row("If it fires", `buy ~${fx(W[6], 0)} at the next open<div class="muted">stop -${fx(W[7], 1)}% = ${fx(W[8], 0)} · out after 5 days</div>`)
+      + row("1 oz at the stop", `${usd(W[9])} <div class="muted">needs about ${usd(W[10])} to stay within 4% · account ${W[11] == null ? "–" : usd(W[11])}</div>`)
+      + (W[12] ? row("Last turn trade", `runs to ${esc(W[12])}`, "a new turn counts after that") : "");
+    h += `<div class="sub" style="margin-top:4px">last check ${esc(G.ck || "–")} UTC${stale ? ` ${P("STALE -- restart gold_live", "r")}` : ""} · ${esc(G.why || "")}</div></div>`;
+    // 3. live / paper lists
+    const R = [["GTURN", "Turn", "3%+ below the 50-day + up day ≥ 1.5 × normal move → buy next open, 5 d", "backtest n27 +157 bp t 2.4"],
+               ["GPB", "Pullback", "first close 6% below the rally high → buy next open, 5 d", "backtest n53 +107 bp t 3.2"],
+               ["GDEEP", "Deep", "any close 6%+ below the 50-day → buy, 10 d (now the WARNING)", "backtest n47 +150 bp t 2.0 · broker 2020-26 -161 bp"]];
+    const ruleRow = ([k, n, d, bt]) => { const c = cnt[k] || [0, 0], L = on && live.includes(k);
+      return row(`<b>${n}</b> ${L ? P("LIVE " + (rk[k] ?? "–") + "%", "g") : P("paper")}`, `<span class="muted">${c[0]} signal(s) · ${c[1]} sent</span>`, `${d} · ${bt}`); };
+    const xr = rm ? (rm[10] || []).find(m => m[0] === "XAUUSD") : null;
+    const red = rm ? row(`<b>4-Red Middle</b> ${rm[0] && rm[1] ? P("LIVE " + (rm[2] ?? "–") + "%", "g") : P("off")}`, xr ? `<span class="muted">red run ${xr[1] ?? "–"} · ${typeof xr[2] === "number" ? sgn(xr[2], 1) + "% vs 50-day" : esc(xr[2])}</span>` : `<span class="muted">–</span>`,
+      "4th red daily candle in a row within ±3% of the 50-day → buy next open, 5 d · gold is 1 of its 9 markets") : "";
+    h += `<div class="card"><h2>Live gold edges <span class="muted" style="text-transform:none;font-weight:400">· 4h account 9019014 · RMID</span></h2>
+      ${R.filter(r => on && live.includes(r[0])).map(ruleRow).join("")}${red}
+      <div class="sub">One RMID gold trade at a time. Smallest trade 1 oz -- skipped (recorded) while 1 oz risks more than 4% of the account.</div>
+      <div style="margin-top:6px"><button class="btn ghost" onclick='tab="ctl";render();scrollTo(0,0)'>Change live / paper / risk in Controls</button></div></div>`;
+    const rv = ((S.rev || {}).r || []).filter(r => /gold/i.test(r[0]));
+    const g = S.gold;
+    h += `<div class="card"><h2>Paper gold edges <span class="muted" style="text-transform:none;font-weight:400">· no money · judged at 30 trades</span></h2>
+      ${R.filter(r => !(on && live.includes(r[0]))).map(ruleRow).join("")}
+      ${rv.map(r => { const a = r[1] || []; return row(`<b>${/VIX/.test(r[0]) ? "Gold VIX-LGBM (GV-A)" : /200/.test(r[0]) ? "Old deep dip, above the 200-day" : /deep dip/.test(r[0]) ? "Old deep dip (3%)" : esc(r[0].replace("Gold · ", "").replace(" (shadow)", ""))}</b> ${P("paper")}`, `${a[0] || 0} trades · ${a[1] == null ? "–" : sgn(a[1]) + " bp"}${a[2] == null ? "" : ` · t ${sgn(a[2], 2)}`}`,
+        /VIX/.test(r[0]) ? "VIX > 20 + gold fell yesterday + index LightGBM, buy 24 h" : /200/.test(r[0]) ? "old deep-dip rule, only above the 200-day" : "old plain rule: previous close 3%+ below the 50-day"); }).join("")}
+      ${G.sp ? row(`<b>Buy the scare (GOLDPB)</b> ${P(G.sp[2] ? "killed" : "paper", G.sp[2] ? "r" : "")}`, `${G.sp[0] ?? 0} signal(s) · ${G.sp[1]} open`, "gold 3%+ above the 50-day + a drop ≥ 1.5 × normal move → buy, 5 d") : ""}
+      ${g ? row(`<b>AguGold cBot</b> ${P(g.on ? "on" : "off", g.on ? "y" : "")}`, `${g.n} trades · ${money(g.net)}<div class="muted">account 9003084 · ${money(g.bal)}</div>`, "50-day + 4h-trend buy rule (moved to shadow 5 Nov)") : ""}</div>`;
+    h += `<div class="card"><h2>Researched · not built yet</h2>
+      ${row("<b>Lower-low sell in fear</b>", P("candidate", "y"), "50-day falling + close below a lower low + VIX > 20 → SELL 24 h · n18 +95 bp t 2.9 · then gold bounces")}
+      ${row("<b>Lower-high legs</b>", P("paper (to build)"), "sell 1 d when calm (VIX ≤ 20) · inconsistent -- you sent these to paper")}
+      ${row("<b>Higher low 3-5% holding the 50-day</b>", P("manual idea"), "5 d · n27 +66 bp t 1.5 (found after seeing the data)")}
+      ${row("<b>Higher-high breakout</b>", P("no edge", "r"), "as good as any day in the uptrend -- size comes from the trend")}</div>`;
+    // 4. recent signals
+    h += `<div class="card"><h2>Recent gold signals</h2>${(G.s || []).map(x => row(`${esc(x[0].slice(0, 4) + "-" + x[0].slice(4, 6) + "-" + x[0].slice(6, 8))} <b>${esc(x[1])}</b> ${x[2] ? P("sent", "g") : P("paper")}`, `close ${fx(x[3])}`, `exit ${esc(x[4])}`)).join("") || `<div class="muted">none yet (the record started 26 Nov)</div>`}</div>`;
+    h += `<div class="card"><h2>Gold commands</h2>${[["turn", "Turn watch", "what the next close needs"], ["check", "Gold market card", "status, levels, 24 h range"], ["gold", "Gold buy plan", "ATR stop and size"]].map(([c, t, d]) =>
+      row(`<b>${t}</b>`, `<button class="btn ghost" onclick='runCmd(${JSON.stringify(c)})'>Show</button>`, `/${c} · ${d}`)).join("")}</div>`;
+    return h;
+  },
+  fx() {   // V30 (29 Nov 2026, Agu): FX tab -- every FX edge, live and paper, and where the pairs are now
+    const CUR = new Set(["EUR", "USD", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD"]);
+    const isFX = s => typeof s === "string" && s.length === 6 && CUR.has(s.slice(0, 3)) && CUR.has(s.slice(3));
+    const P = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
+    const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
+    const rec = a => `${(a || [])[0] || 0} trades · ${(a || [])[1] == null ? "–" : sgn(a[1]) + " bp"}${(a || [])[2] == null ? "" : " · t " + sgn(a[2], 2)}`;
+    const c = S.ctl || {}, v3 = c.v3, M = (S.ms || {}).p || [], R = (S.rev || {}).r || [], F = (S.fx || {}).tf || {};
+    const ST = {U: ["up", "g"], D: ["down", "r"], S: ["sideways", ""]};
+    let h = how("how-fx", "Every FX edge in one place. TOP: where the currency pairs are now against their 50-day average (deep dip = more than 3% below, rally = more than 3% above). LIVE = real money on the 4h account (the wage account copies it). PAPER = tracked with no money, judged at 30 trades (t ≥ 2, both halves positive) before anything goes live -- and only with your decision.");
+    // 1. now
+    const fx = M.filter(x => isFX(x[0])).sort((a, b) => a[2] - b[2]);
+    const cnt = k => fx.filter(x => x[1] === k).length;
+    const dips = fx.filter(x => x[2] <= -3), ral = fx.filter(x => x[2] >= 3);
+    h += `<div class="grid2"><div class="kpi"><span class="muted">FX pairs</span><span class="big">${fx.length}</span><span class="muted">${cnt("U")} up · ${cnt("D")} down · ${cnt("S")} sideways</span></div>
+      <div class="kpi"><span class="muted">Deep dips / rallies</span><span class="big">${dips.length} / ${ral.length}</span><span class="muted">3%+ below / above the 50-day</span></div></div>`;
+    h += `<div class="card"><h2>FX now</h2>
+      <div class="glance"><b>Deep dips (3%+ below)</b>${dips.length ? dips.map(x => `${esc(x[0])} <span class="neg">${sgn(x[2], 1)}%</span>`).join(" · ") : `<span class="muted">none</span>`}</div>
+      <div class="glance"><b>Rallies (3%+ above)</b>${ral.length ? ral.map(x => `${esc(x[0])} <span class="pos">${sgn(x[2], 1)}%</span>`).join(" · ") : `<span class="muted">none</span>`}</div>
+      ${fold("fx-all", `<span class="sub">every pair (${fx.length})</span>`, fx.map(x => row(`<b>${esc(x[0])}</b> ${P((ST[x[1]] || [x[1]])[0], (ST[x[1]] || [])[1])}`, `<span class="${x[2] > 0 ? "pos" : x[2] < 0 ? "neg" : ""}">${sgn(x[2], 1)}%</span>`)).join(""), false)}</div>`;
+    // 2. live
+    const fxLive = (c.h4_live || []).filter(isFX), fxPaused = (c.h4_paused || []).filter(isFX);
+    h += `<div class="card"><h2>Live FX edges <span class="muted" style="text-transform:none;font-weight:400">· 4h account 9019014</span></h2>
+      ${v3 ? row(`<b>4h v3</b> ${v3[0] && v3[1] ? P("LIVE " + (v3[2] ?? "–") + "%", "g") : P("off")}`, `<span class="muted">${esc((v3[3] || []).join(", ") || "–")} · ${v3[10] || 0} open</span>`,
+        "index + its currency-family FX pairs (Agu family), 4h model · A6 held ~20 h, B ~8 h · 2% when VIX is calm") : ""}
+      ${row(`<b>4h v1 FX pairs</b> ${fxLive.length ? P("LIVE", "g") : P("none live")}`, `<span class="muted">${fxLive.length ? esc(fxLive.join(", ")) : "–"}</span>`, fxPaused.length ? "paused: " + esc(fxPaused.join(", ")) : "")}
+      <div class="sub">The wage account copies the live trades. 4% per-trade ceiling and the 25% account cap apply.</div>
+      <div style="margin-top:6px"><button class="btn ghost" onclick='tab="ctl";render();scrollTo(0,0)'>Change in Controls</button></div></div>`;
+    // 3. paper
+    const eur = R.find(r => /EUR REVERSAL/.test(r[0]));
+    const mods = R.filter(r => /^(1D|DL1) \d (MODEL|REVERSE)/.test(r[0]));
+    const zones = R.filter(r => /Agu Zones V2|Deep Dip Hybrid · (1D|DL1)/.test(r[0]));
+    const pg = ((S.rev || {}).pg || []).filter(g => !/ind|US|gold/i.test(g[0]));
+    const tfName = {USDJPY: "USDJPY trend", XTIUSD: "WTI oil trend"};
+    h += `<div class="card"><h2>Paper FX edges <span class="muted" style="text-transform:none;font-weight:400">· no money · judged at 30 trades</span></h2>
+      ${eur ? row(`<b>EUR reversal</b> ${P(((eur[1] || [])[0] || 0) + " / 30", "y")}`, rec(eur[1]), "EUR pairs 0-3% below the 50-day: trade AGAINST the model, Friday hold · going live is your decision at 30") : ""}
+      ${Object.entries(F).map(([k, v]) => row(`<b>${tfName[k] || esc(k)}</b> ${P(v[3] ? "open now" : "paper", v[3] ? "y" : "")}`, `${v[0]} closed · ${v[1] == null ? "–" : sgn(v[1]) + " bp"} · ${v[2]} won`, "close above the 50-day → buy, 2-day hold · last signal " + esc(v[4] || "–"))).join("")}
+      ${pg.map(g => row(`<b>Deep dip · ${esc(g[0])}</b> ${P(g[5] || "SHADOW", g[5] === "LIVE" ? "g" : g[5] === "PROBATION" ? "y" : "")}`, rec(g[1]), "deep-dip buys judged by group")).join("")}
+      ${fold("fx-mod", `<span class="sub">1D / DL1 model records (${mods.length + zones.length})</span>`, mods.concat(zones).map(r => row(esc(r[0]), rec(r[1]))).join(""), false)}</div>`;
+    const sh = (S.shadow || []).filter(r => isFX(r[1]));
+    const bySys = {}; sh.forEach(r => (bySys[r[0]] = bySys[r[0]] || []).push(r[1]));
+    const gr = Object.entries(S.grads || {}).flatMap(([k, v]) => (v || []).filter(isFX).map(s => k + " " + s));
+    h += `<div class="card"><h2>FX pairs in shadow</h2>${Object.entries(bySys).map(([k, v]) => row(`<b>${esc(k)}</b> <span class="muted">${v.length}</span>`, `<span class="muted">${esc(v.join(", "))}</span>`)).join("") || `<div class="muted">none</div>`}
+      ${row("Back from shadow", gr.length ? esc(gr.join(", ")) : `<span class="muted">none yet</span>`)}</div>`;
+    h += `<div class="card"><h2>Researched · not built yet</h2>
+      ${row("<b>EUR reversal live path</b>", P("your call", "y"), "build the path now, stay paper until 30 trades")}
+      ${row("<b>USDJPY slow trend + carry</b>", P("idea"), "needs the US / Japan rate history (FRED) first")}
+      ${row("<b>FX turn</b>", P("failed", "r"), "the gold turn did not work on USDJPY")}
+      ${row("<b>USDJPY / WTI trend-buy</b>", P("failed", "r"), "lost on the long history -- the records continue on paper only")}
+      ${row("<b>EUR reversal strong-trend filter</b>", P("failed", "r"), "tested 1 Nov")}</div>`;
+    h += `<div class="card"><h2>FX commands</h2>${[["reverse", "Paper records", "EUR reversal and the model records"], ["forward", "Trend records", "USDJPY and WTI trend-buy"], ["shadow", "Shadow report", "why, since when, wins needed"], ["market", "Agu Zones", "every pair vs its 50-day"]].map(([k, t, d]) =>
+      row(`<b>${t}</b>`, `<button class="btn ghost" onclick='runCmd(${JSON.stringify(k)})'>Show</button>`, `/${k} · ${d}`)).join("")}</div>`;
+    return h;
+  },
+  crypto() {   // V30 (29 Nov 2026, Agu): CRYPTO tab -- the live trial inside the VIX edge and the paper records
+    const P = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
+    const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
+    const vx = (S.ctl || {}).vix || [], cr = vx[13] || [], fv = vx[12] || [], CR = S.cr || {}, r = CR.r || [0, 0, 0, 0, 0];
+    const coins = cr[0] || [], maxsp = cr[2], vix = fv[1];
+    let h = how("how-crypto", "Crypto trades only inside the VIX edge: when VIX is above 20 (stocks scared) and a coin fell yesterday, the frozen index LightGBM model scores it; p ≥ 0.55 → BUY, out by the end of the day. LIVE coins trade real money on the 4h account; a trade is skipped when the coin's spread is wider than the maximum. PAPER = the 6-coin record that decides at 30 trades.");
+    h += `<div class="grid2"><div class="kpi"><span class="muted">VIX now</span><span class="big ${vix > 20 ? "neg" : ""}">${vix == null ? "–" : (+vix).toFixed(1)}</span><span>${vix == null ? "" : vix > 20 ? P("fear: crypto rule active", "y") : P("calm: no crypto trades")}</span></div>
+      <div class="kpi"><span class="muted">Live coins</span><span class="big">${coins.length}</span><span class="muted">${esc(coins.join(", ") || "none")}</span></div></div>`;
+    h += `<div class="card"><h2>Live crypto trial <span class="muted" style="text-transform:none;font-weight:400">· 4h account 9019014</span></h2>
+      ${row(`<b>Crypto VIX-LGBM</b> ${vx[0] && vx[1] && coins.length ? P("LIVE " + (cr[1] ?? "–") + "%", "g") : P("off")}`, `max spread ${maxsp ?? "–"} bp<div class="muted">per-trade cap ${cr[3] ?? "–"}%</div>`, "VIX > 20 + coin fell yesterday + index LightGBM p ≥ 0.55 → buy, out by day end")}
+      ${row("Opened", `${r[0]} <span class="muted">· ${r[1]} closed · <span class="${r[2] > 0 ? "pos" : r[2] < 0 ? "neg" : ""}">${money(r[2])}</span></span>`)}
+      ${row("Skipped", `${r[3]} spread too wide · ${r[4]} VIX risk cap`)}
+      ${row("Today's decision", `<span class="muted">${esc(vx[11] || "–")}</span>`)}
+      <div style="margin-top:6px"><button class="btn ghost" onclick='tab="ctl";render();scrollTo(0,0)'>Change in Controls</button></div></div>`;
+    const sp = cr[4] || {};
+    h += `<div class="card"><h2>Spreads now</h2>${Object.keys(sp).length ? Object.entries(sp).map(([k, v]) => row(`<b>${esc(k)}</b> ${coins.includes(k) ? P("live", "g") : P("paper")}`, `${v[0]} bp ${maxsp != null ? (v[0] <= maxsp ? P("ok", "g") : P("too wide", "r")) : ""}<div class="muted">${esc(v[1])} UTC</div>`)).join("") : `<div class="muted">no spread log yet</div>`}
+      <div class="sub">Wide spreads are the main blocker so far: LTC and ADA were 75-220 bp at the decision time against the ${maxsp ?? 50} bp maximum.</div></div>`;
+    const rv = ((S.rev || {}).r || []).filter(x => /crypto/i.test(x[0]));
+    h += `<div class="card"><h2>Paper crypto records <span class="muted" style="text-transform:none;font-weight:400">· no money</span></h2>
+      ${rv.map(x => row(`<b>${esc(x[0].replace("Crypto · ", "").replace(" (shadow)", ""))}</b> ${/6 coins/.test(x[0]) ? P("decides at 30", "y") : P("info")}`, `${(x[1] || [])[0] || 0} trades · ${(x[1] || [])[1] == null ? "–" : sgn(x[1][1]) + " bp"}${(x[1] || [])[2] == null ? "" : " · t " + sgn(x[1][2], 2)}`)).join("") || `<div class="muted">no records yet</div>`}
+      <div class="sub">Backtest (BTC + ETH 2016-26, the index model unchanged): +51 bp per day, positive in all 3 periods, t 1.6 -- below the bar, so it is a trial.</div></div>`;
+    h += `<div class="card"><h2>Last crypto events</h2>${(CR.l || []).map(e => row(`${esc(e[0])} <b>${esc(e[1])}</b>`, `<span class="muted">${esc(e[2])}</span>`)).join("") || `<div class="muted">none yet</div>`}</div>`;
     return h;
   },
   wage() {
