@@ -500,7 +500,7 @@ const VIEWS = {
     return h;
   },
   cmds() {
-    const L = [["check", "Gold market card", "status, levels to watch, 24 h range"], ["gold", "Gold buy plan", "ATR stop and size, like the cBot (defaults)"],
+    const L = [["turn", "Gold turn watch", "the close gold needs for a TURN buy, the stop, $ per ounce, account needed"], ["review", "Friday review", "this week per edge: results vs backtest, signals traded / skipped and why, errors to fix"], ["check", "Gold market card", "status, levels to watch, 24 h range"], ["gold", "Gold buy plan", "ATR stop and size, like the cBot (defaults)"],
       ["record", "Gold forward record", "how YES and GET READY days turned out"], ["forward", "No-money forward records", "WTI and USDJPY trend-buy, the dip rule"],
       ["dip", "Dip rule record", "open trades, last signals, results by group"], ["plat", "Platinum card", "status, levels, stop, size"],
       ["decay", "Edge decay report", "1D, 4h, DL1 live vs test, signal rate, regime"], ["shadow", "Shadow report", "why, since when, wins needed"],
@@ -656,7 +656,8 @@ const VIEWS = {
         ${rules.map(([k, n, d], i) => { const on = (go[1] || []).includes(k), rk = (go[2] || {})[k];
           return `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${n} <span class="pill ${on ? "g" : ""}">${on ? "live" : "paper"}</span></span><span class="sub">${d}</span></div><div class="r"><button class="btn ${on ? "ghost" : ""}" onclick='send({a:"gedge_rule",rule:"${k}",v:${!on}}, "${on ? "Put gold " + n + " to PAPER only?" : "Make gold " + n + " LIVE?"}")'>${on ? "To paper" : "Go live"}</button></div></div>
           ${slider("gor" + i, rk, 0.5, 4, 0.5, n + " risk %", `send({a:"gedge_risk",rule:"${k}",v:+document.getElementById("gor${i}").value}, "Set gold ${n} risk to "+document.getElementById("gor${i}").value+"% per trade?")`)}`; }).join("")}
-        <div class="row"><div class="l">Last check</div><div class="r wrap muted">${esc(go[3] || "– (first check after the next daily close, 22:50 UTC)")} · ${go[4] || 0} record(s)</div></div>`; }
+        <div class="row"><div class="l">Last check</div><div class="r wrap muted">${esc(go[3] || "– (first check after the next daily close, 22:50 UTC)")} · ${go[4] || 0} record(s)</div></div>
+        ${go[5] ? `<div class="row"><div class="l">Turn watch <span class="pill ${go[5][0] ? "y" : ""}">${go[5][0] ? "armed" : "off"}</span></div><div class="r wrap">${esc(go[5][1])}</div></div>` : ""}`; }
       h += `<div class="sub">Open RMID trades are listed in the 4-Red Middle card. 4% per-trade ceiling (skipped if the smallest lot is bigger) and the 25% account cap apply. A Telegram message comes with every signal.</div></div>`;
     }
     const so = c.so;   // V26 (20 Nov 2026): SELLOFF HEDGE
