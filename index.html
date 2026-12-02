@@ -684,12 +684,12 @@ const VIEWS = {
     const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
     const M = S.mt5 || {}, s = M.s || [], o = M.o || [], c = M.c || [0, 0, 0], f = M.f || [];
     const ok = s[4] != null && s[4] <= 5;
-    let h = how("how-mt5", "The MT5 trader trades the SAME signals as the cTrader traders (v3, VIX edge, rally, pullback, bounce, gold, selloff hedge) on the Trader's Way MT5 account, plus the 1 Dec rules: v3-A6 waits for a second signal (the first only arms; the old buy-the-first-signal rule is kept on paper below), v3-B keeps the trade open while new B signals come, and a bounce buy closes the hedge short on its index. It refuses to trade a real account until you switch allow_real on.");
-    if (!s.length || s[0] == null) return h + `<div class="card"><h2>MT5</h2><div class="muted">No MT5 trader status yet -- start it with MT5\\Start-MT5Trader.ps1.</div></div>`;
+    let h = how("how-mt5", "The MT5 trader takes the SAME signals as the cTrader traders (v3, VIX edge, 4h v1, rally, pullback, bounce, gold, selloff hedge) on the Liquid Markets MT5 account -- now in RECORD MODE: every trade is recorded with live prices, stops, exits and $, but no order is sent, plus the 1 Dec rules: v3-A6 waits for a second signal (the first only arms; the old buy-the-first-signal rule is kept on paper below), v3-B keeps the trade open while new B signals come, and a bounce buy closes the hedge short on its index. Real orders start only when you set dry_run to false in MT5\\mt5_trader.json.");
+    if (!s.length || s[0] == null) return h + `<div class="card"><h2>MT5</h2><div class="muted">No MT5 trader status yet -- start it with MT5\\Start-MT5Liquid.ps1.</div></div>`;
     h += `<div class="grid2"><div class="kpi"><span class="muted">${esc(s[0] || "")}</span><span class="big">${s[2] == null ? "–" : (+s[2]).toFixed(2)}</span><span class="muted">balance · equity ${s[3] == null ? "–" : (+s[3]).toFixed(2)}</span></div>
       <div class="kpi"><span class="muted">Closed trades</span><span class="big">${c[0]}</span><span class="muted">${c[1]} won · <span class="${c[2] > 0 ? "pos" : c[2] < 0 ? "neg" : ""}">${sgn(c[2], 2)} $</span></span></div></div>`;
     h += `<div class="card"><h2>MT5 trader</h2>
-      ${row(`<b>Status</b> ${ok ? P("running", "g") : P("NOT writing", "r")}`, `${s[1] ? P("DEMO", "y") : P("REAL", "r")}${s[5] ? " " + P("dry run") : ""}`, `${s[6] ?? "–"} markets mapped · updated ${s[4] ?? "–"} min ago`)}
+      ${row(`<b>Status</b> ${ok ? P("running", "g") : P("NOT writing", "r")}`, `${s[1] ? P("DEMO", "y") : P("REAL", "r")}${s[5] ? " " + P("RECORD MODE", "y") : ""}`, `${s[6] ?? "–"} markets mapped · updated ${s[4] ?? "–"} min ago`)}
       ${row("<b>Price feed</b>", f[0] ? `${f[0]} markets · server UTC${f[1] >= 0 ? "+" : ""}${f[1] ?? "?"} h` : `<span class="muted">not running yet</span>`, f[2] != null ? `updated ${f[2]} min ago` : "")}
       ${row("<b>v3-A6 armed</b>", (M.a || []).length ? esc(M.a.join(", ")) : `<span class="muted">none</span>`, "the next A6 signal on these markets will be the trade")}
       ${row("<b>Hedge handed to bounce</b>", (M.ns || []).length ? esc(M.ns.join(", ")) : `<span class="muted">none</span>`)}</div>`;
@@ -703,7 +703,7 @@ const VIEWS = {
       ${(M.g || []).map(g => { const n = EN[g[0]] || [g[0], ""]; const x = g[0] === "v3a6" && g[7] ? ` · ${g[7]} armed` : g[0] === "v3b" && g[7] ? ` · ${g[7]} refreshes` : "";
         return row(`<b>${esc(n[0])}</b> ${g[1] ? P("ON", "g") : P("off")}${g[8] ? " " + P(g[8] + " open", "y") : ""}`,
           `${g[2]} · ${g[3]} <span class="${g[5] > 0 ? "pos" : g[5] < 0 ? "neg" : ""}">${sgn(g[5], 2)} $</span>`, `${esc(n[1])}${g[6] ? " · " + g[6] + " skipped" : ""}${x}`); }).join("") || `<div class="muted">no data yet</div>`}
-      <div class="sub">Not on MT5 yet: 1D, DL1 (still cTrader) · CA60 (Trader's Way has no Canada index).</div></div>`;
+      <div class="sub">Not on MT5 yet: 1D, DL1 (still cTrader) · CA60 (Liquid has no Canada index).</div></div>`;
     const pv = M.pv || {};   // V33 (2 Dec 2026, Agu): the OLD v3 rule kept on paper -- "we might reinstate it later"
     h += `<div class="card"><h2>Paper: old v3 rule</h2>
       <div class="sub">Buy the FIRST v3 signal (the cTrader rule) -- no arming, no refresh. Recorded with MT5 prices, no orders, to compare with the live MT5 rule.</div>
