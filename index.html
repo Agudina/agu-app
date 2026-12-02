@@ -684,7 +684,7 @@ const VIEWS = {
     const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
     const M = S.mt5 || {}, s = M.s || [], o = M.o || [], c = M.c || [0, 0, 0], f = M.f || [];
     const ok = s[4] != null && s[4] <= 5;
-    let h = how("how-mt5", "The MT5 trader trades the SAME signals as the cTrader traders (v3, VIX edge, rally, pullback, bounce, gold, selloff hedge) on the Trader's Way MT5 account, plus the 1 Dec rules: v3-A6 waits for a second signal (the first only arms), v3-B keeps the trade open while new B signals come, and a bounce buy closes the hedge short on its index. It refuses to trade a real account until you switch allow_real on.");
+    let h = how("how-mt5", "The MT5 trader trades the SAME signals as the cTrader traders (v3, VIX edge, rally, pullback, bounce, gold, selloff hedge) on the Trader's Way MT5 account, plus the 1 Dec rules: v3-A6 waits for a second signal (the first only arms; the old buy-the-first-signal rule is kept on paper below), v3-B keeps the trade open while new B signals come, and a bounce buy closes the hedge short on its index. It refuses to trade a real account until you switch allow_real on.");
     if (!s.length || s[0] == null) return h + `<div class="card"><h2>MT5</h2><div class="muted">No MT5 trader status yet -- start it with MT5\\Start-MT5Trader.ps1.</div></div>`;
     h += `<div class="grid2"><div class="kpi"><span class="muted">${esc(s[0] || "")}</span><span class="big">${s[2] == null ? "–" : (+s[2]).toFixed(2)}</span><span class="muted">balance · equity ${s[3] == null ? "–" : (+s[3]).toFixed(2)}</span></div>
       <div class="kpi"><span class="muted">Closed trades</span><span class="big">${c[0]}</span><span class="muted">${c[1]} won · <span class="${c[2] > 0 ? "pos" : c[2] < 0 ? "neg" : ""}">${sgn(c[2], 2)} $</span></span></div></div>`;
@@ -704,6 +704,12 @@ const VIEWS = {
         return row(`<b>${esc(n[0])}</b> ${g[1] ? P("ON", "g") : P("off")}${g[8] ? " " + P(g[8] + " open", "y") : ""}`,
           `${g[2]} · ${g[3]} <span class="${g[5] > 0 ? "pos" : g[5] < 0 ? "neg" : ""}">${sgn(g[5], 2)} $</span>`, `${esc(n[1])}${g[6] ? " · " + g[6] + " skipped" : ""}${x}`); }).join("") || `<div class="muted">no data yet</div>`}
       <div class="sub">Not on MT5 yet: 1D, DL1 (still cTrader) · CA60 (Trader's Way has no Canada index).</div></div>`;
+    const pv = M.pv || {};   // V33 (2 Dec 2026, Agu): the OLD v3 rule kept on paper -- "we might reinstate it later"
+    h += `<div class="card"><h2>Paper: old v3 rule</h2>
+      <div class="sub">Buy the FIRST v3 signal (the cTrader rule) -- no arming, no refresh. Recorded with MT5 prices, no orders, to compare with the live MT5 rule.</div>
+      ${row("<b>Closed</b>", `${pv.n || 0} · ${pv.won || 0} won · <span class="${(pv.R || 0) > 0 ? "pos" : (pv.R || 0) < 0 ? "neg" : ""}">${sgn(pv.R || 0, 2)} R · ${sgn(pv.money || 0, 2)} $</span>`)}
+      ${(pv.open || []).map(x => row(`<b>${esc(x.ours)}</b> ${P("paper open", "y")} <span class="muted">${esc((x.records || []).join(","))}</span>`, `<span class="${x.R_now > 0 ? "pos" : x.R_now < 0 ? "neg" : ""}">${sgn(x.R_now, 2)} R · ${sgn(x.money_now, 2)} $</span>`, `exit ${esc(String(x.exit || "").slice(5, 16).replace("T", " "))} UTC`)).join("")}
+      ${(pv.last || []).slice(-3).map(r => row(`${esc(r[1])} <span class="muted">${esc(r[0])}</span>`, `<span class="${r[2] > 0 ? "pos" : r[2] < 0 ? "neg" : ""}">${sgn(r[2], 2)} R · ${sgn(r[3], 2)} $</span>`, esc(r[4]))).join("")}</div>`;
     h += `<div class="card"><h2>Open trades (${o.length})</h2>${o.map(p => row(`<b>${esc(p[0])}</b> ${P(p[1], p[1] === "BUY" ? "g" : "r")} <span class="muted">${esc(p[4] || "")}</span>`, `<span class="${p[3] > 0 ? "pos" : p[3] < 0 ? "neg" : ""}">${sgn(p[3], 2)} $</span>`, `${p[2]} lots · exit ${esc(p[5] || "when the hedge turns OFF")}`)).join("") || `<div class="muted">none</div>`}</div>`;
     h += `<div class="card"><h2>Last events</h2>${(M.e || []).map(e => row(`${esc(e[0])} <b>${esc(e[1])}</b>`, `<span class="muted">${esc(e[2])}</span>`)).join("") || `<div class="muted">none</div>`}
       <div style="margin-top:6px"><button class="btn ghost" onclick='runCmd("mt5")'>Full MT5 card in the chat</button></div></div>`;
