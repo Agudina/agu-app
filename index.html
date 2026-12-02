@@ -693,7 +693,7 @@ const VIEWS = {
       ${row("<b>Price feed</b>", f[0] ? `${f[0]} markets · server UTC${f[1] >= 0 ? "+" : ""}${f[1] ?? "?"} h` : `<span class="muted">not running yet</span>`, f[2] != null ? `updated ${f[2]} min ago` : "")}
       ${row("<b>v3-A6 armed</b>", (M.a || []).length ? esc(M.a.join(", ")) : `<span class="muted">none</span>`, "the next A6 signal on these markets will be the trade")}
       ${row("<b>Hedge handed to bounce</b>", (M.ns || []).length ? esc(M.ns.join(", ")) : `<span class="muted">none</span>`)}</div>`;
-    const EN = {v3a6: ["v3-A6", "first signal arms, the next A6 signal is the trade · 20 h"], v3b: ["v3-B", "buys now, each new B signal moves the exit 8 h later"],
+    const EN = {v1: ["4h v1", "LightGBM on 4h bars, UK100 + JPN225 · 8 h (24 h deep-dip buys) · half risk when VIX <= 20"], v3a6: ["v3-A6", "first signal arms, the next A6 signal is the trade · 20 h"], v3b: ["v3-B", "buys now, each new B signal moves the exit 8 h later"],
       vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day"], cr: ["Crypto trial", "inside the VIX edge"],
       bnc: ["Bounce buy full", "stretch -6 or deeper, first VIX close below its 5-day avg · 5 days"], bnch: ["Bounce buy half", "stretch -4..-6 · 5 days"],
       rally: ["Rally start", "first close 3%+ above the 50-day, VIX <= 25 · 10 days"], pull: ["Pullback in a rally", "6% below the rally high · 5 days"],
@@ -703,7 +703,7 @@ const VIEWS = {
       ${(M.g || []).map(g => { const n = EN[g[0]] || [g[0], ""]; const x = g[0] === "v3a6" && g[7] ? ` · ${g[7]} armed` : g[0] === "v3b" && g[7] ? ` · ${g[7]} refreshes` : "";
         return row(`<b>${esc(n[0])}</b> ${g[1] ? P("ON", "g") : P("off")}${g[8] ? " " + P(g[8] + " open", "y") : ""}`,
           `${g[2]} · ${g[3]} <span class="${g[5] > 0 ? "pos" : g[5] < 0 ? "neg" : ""}">${sgn(g[5], 2)} $</span>`, `${esc(n[1])}${g[6] ? " · " + g[6] + " skipped" : ""}${x}`); }).join("") || `<div class="muted">no data yet</div>`}
-      <div class="sub">Not on MT5 yet: 4h v1, 1D, DL1 (still cTrader) · CA60 (Trader's Way has no Canada index).</div></div>`;
+      <div class="sub">Not on MT5 yet: 1D, DL1 (still cTrader) · CA60 (Trader's Way has no Canada index).</div></div>`;
     h += `<div class="card"><h2>Open trades (${o.length})</h2>${o.map(p => row(`<b>${esc(p[0])}</b> ${P(p[1], p[1] === "BUY" ? "g" : "r")} <span class="muted">${esc(p[4] || "")}</span>`, `<span class="${p[3] > 0 ? "pos" : p[3] < 0 ? "neg" : ""}">${sgn(p[3], 2)} $</span>`, `${p[2]} lots · exit ${esc(p[5] || "when the hedge turns OFF")}`)).join("") || `<div class="muted">none</div>`}</div>`;
     h += `<div class="card"><h2>Last events</h2>${(M.e || []).map(e => row(`${esc(e[0])} <b>${esc(e[1])}</b>`, `<span class="muted">${esc(e[2])}</span>`)).join("") || `<div class="muted">none</div>`}
       <div style="margin-top:6px"><button class="btn ghost" onclick='runCmd("mt5")'>Full MT5 card in the chat</button></div></div>`;
