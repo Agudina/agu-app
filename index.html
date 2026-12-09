@@ -562,9 +562,17 @@ const VIEWS = {
     const stale = ckAge != null && ckAge > 30 && !/weekend/.test(G.why || "");
     h += `<div class="card"><h2>Turn watch <span class="muted" style="text-transform:none;font-weight:400">· the next daily close</span></h2>`;
     if (!W) h += `<div class="muted">No turn watch yet -- it comes after the next daily close (22:50 UTC) once gold_live V1.3 runs.</div>`;
-    else if (!W[0]) h += `<div class="muted">Gold is not 3% below its 50-day -- no turn possible yet.</div>`;
+    else if (!W[0] && W[13] == null) h += `<div class="muted">Gold is not 3% below its 50-day -- no turn possible yet.</div>`;
+    else if (!W[0]) {   // GOLD_TURN_WHY_V1 (9 Dec 2026, Agu): say WHY a turn is not possible, with the numbers
+      const ok = (b) => b ? P("✓ met", "g") : P("✗ not met", "r");
+      h += `<div class="card alert" style="margin:0 0 6px 0"><b>⚠️ Turn not possible at the next close</b><ul style="margin:4px 0 0 18px;padding:0">${(W[20] || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`
+        + row("1. Gold 3%+ below its 50-day", `${sgn(gap, 1)}% ${ok(false)}`, `50-day ${fx(W[16])} · a close at or below <b>${fx(W[15])}</b> puts gold 3% below`)
+        + row("2. One close up ≥ 1.5 × normal", `${sgn(W[13], 2)}% = ${fx(W[14], 1)}× ${ok(W[14] >= 1.5)}`, `normal move ${W[5] == null ? "–" : fx(W[5] / 1.5, 2) + "%"} · 1.5× = ${sgn(W[5], 2)}% · both must be true on the SAME close`)
+        + row("Up-run now (progressive)", W[17] ? `${W[17]} up close(s) ${sgn(W[18], 2)}% = ${fx(W[19], 1)}×` : `<span class="muted">none -- the last close was down</span>`, "a down close restarts it · progressive turn = 2-3 up closes that add up to 1.5× (research, not a live rule)");
+    }
     else h += row("Gold's normal daily move", `${W[5] == null ? "–" : fx(W[5] / 1.5, 2) + "%"}`, "20-day average size, up and down days")
       + row("<b>Turn bar</b> (1.5 × normal)", `<b>${sgn(W[5], 2)}%</b>`, "ONE daily close up at least this much")
+      + (W[13] != null ? row("Last close", `${sgn(W[13], 2)}% = ${fx(W[14], 1)}× normal`, `zone ✓ (${sgn(gap, 1)}% vs the 50-day) · the turn needs the next close ≥ 1.5×${W[17] ? ` · up-run ${W[17]} close(s) ${sgn(W[18], 2)}%` : ""}`) : "")
       + row("<b>Close needed</b>", `<b>${fx(W[6])}</b>`, "at or above, at the 22:00 UTC close")
       + row("If it fires", `buy ~${fx(W[6], 0)} at the next open<div class="muted">stop -${fx(W[7], 1)}% = ${fx(W[8], 0)} · out after 5 days</div>`)
       + row("1 oz at the stop", `${usd(W[9])} <div class="muted">needs about ${usd(W[10])} to stay within 4% · account ${W[11] == null ? "–" : usd(W[11])}</div>`)
