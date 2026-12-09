@@ -694,9 +694,25 @@ const VIEWS = {
         ${row(`${esc(x.m)}'s normal daily move`, `${f(x.vol, 2)}%`, "20-day volatility, up and down days")}
         ${row("<b>Turn bar</b> (1.5 × normal)", `<b>+${f(x.bar, 2)}%</b>`, "ONE daily close up at least this much")}
         ${row("<b>Close needed</b>", `<b>${f(x.need, 1)}</b>`, x.armed ? "at or above, at the 22:00 UTC close" : "only counts once the index is 3%+ below its 50-day")}
-        ${row("If it fires", `buy ~${f(x.need, 1)} at the next open`, `stop -${f(x.stop_pct, 2)}% = ${f(x.stop_px, 1)} · out after 5 days${x.over_cap ? " · wider than the 6% system cap" : ""}`)}
+        ${row("If it fires", `buy ~${f(x.need, 1)} at the next open`, `stop -${f(x.stop_pct, 2)}% = ${f(x.stop_px, 1)} · out after 5 days${x.over_cap ? ` · capped (volatility says -${f(x.stop_raw, 2)}%)` : ""}`)}
         ${x.loss != null ? row(`${esc(String(x.lot))} lot at the stop`, `$${f(x.loss, 0)}`, `needs about $${f(x.acct4, 0)} to stay within 4% · $${f(x.acct15, 0)} within 15%${T.balance != null ? " · account $" + f(T.balance, 0) : ""}`) : row("Minimum lot at the stop", `<span class="muted">n/a</span>`, x.m === "CA60" ? "Liquid has no Canada index" : esc(T.money_source || ""))}
         <div class="sub">stop = ${esc(String(x.k))} × vol20 × √5 · last check ${esc(T.checked_utc || "")} UTC</div></div>`;
+      if (x.cap != null) {   // AGU_ITURN_VIEW_V2 (7 Dec 2026, Agu): safe stop + today's move size, on every index card
+        const hs = (v) => v ? `next 20 days ${sgn(v[0], 0)} bp · finished higher ${v[1]}% · ${x.ret >= 0 ? "low" : "high"} held ${v[2]}%` : "";
+        const sizeP = x.size === "very big" ? P("VERY BIG day (2.5×+)", "g") : x.size === "big" ? P("BIG day (1.5×+)", "y") : P("normal day");
+        const dir = x.against ? `against the last 10 days (${sgn(x.prev10, 1)}%) -> a possible change of direction` : `with the last 10 days (${sgn(x.prev10, 1)}%) -> continuation, not a turn`;
+        h += `<div class="card"><h2>${esc(x.m)} · Today's move <span class="muted" style="text-transform:none;font-weight:400">· any trend</span></h2>
+          ${row("Last close", `${sgn(x.ret, 2)}% = <b>${f(Math.abs(x.mult), 1)}×</b> normal ${sizeP}`, dir)}
+          ${x.size !== "normal" && x.against && x.hist ? row("After days like this (1989-26)", `${x.hist[2]}% held`, hs(x.hist) + ` | ordinary day: ${sgn(x.hist_any[0], 0)} bp, ${x.hist_any[1]}% higher, low held ${x.hist_any[2]}%`) : ""}
+          ${row("Next close: BIG up / VERY BIG up", `${f(x.lv.u15, 1)} / ${f(x.lv.u25, 1)}`, "1.5× / 2.5× the normal move up")}
+          ${row("Next close: BIG down / VERY BIG down", `${f(x.lv.d15, 1)} / ${f(x.lv.d25, 1)}`, "1.5× / 2.5× the normal move down")}
+          <div class="sub">A big day changes the structure (the other side's 10-day extreme holds more often), not the 20-day direction: indices kept rising on average even after big down days. Research jpnturn -- a clue, not a rule.</div></div>`;
+        h += `<div class="card"><h2>${esc(x.m)} · Safe stop</h2>
+          ${row("<b>Safe cap</b> (like gold's 6%)", `<b>-${f(x.cap, 1)}%</b>`, "reached in only 1 in 40 five-day holds since 2000; about 1 in 8 in wild markets")}
+          ${row("Calm-market noise", `-${f(x.noise, 1)}%`, "1 in 10 five-day holds dip this far -- tighter stops get shaken out often")}
+          ${row("Today's stop (1-in-10)", `-${f(x.stop_pct, 2)}%`, x.over_cap ? `volatility says -${f(x.stop_raw, 2)}% -> capped at the safe cap` : "inside the safe cap")}
+          <div class="sub">Wider stop = smaller position for the same $ risk. Research safestop, 2000-26 daily highs/lows.</div></div>`;
+      }
     }
     return h;
   },
@@ -718,6 +734,8 @@ const VIEWS = {
       vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day"], cr: ["Crypto trial", "inside the VIX edge"],
       bnc: ["Bounce buy full", "stretch -6 or deeper, first VIX close below its 5-day avg · 5 days"], bnch: ["Bounce buy half", "stretch -4..-6 · 5 days"],
       rally: ["Rally start", "first close 3%+ above the 50-day, VIX <= 25 · 10 days"], usled: ["US-led rally", "US500 rally start -> AUS200 + JPN225 buy at their next open · 10 days"], pull: ["Pullback in a rally", "6% below the rally high · 5 days"],
+      opb: ["Oil pullback", "USOil above its 50-day, 2%+ off its 20-day high, then 2-3 up candles that together make 1.5x the normal move · 5 days · record only"],
+      apb: ["Asia pullback", "JPN225 above its 50-day, 2%+ off its 20-day high, then a close up 1.5x the normal move · 5 days · record only"],
       gpb: ["Gold pullback", "1 oz only, if the stop risks <= 25%"], gturn: ["Gold Turn", "1 oz only, if the stop risks <= 25%"],
       soff: ["Selloff hedge", "shorts while VIX > 20 and rising, 3 deep; hands over to the bounce"]};
     h += `<div class="card"><h2>Edges on MT5 <span class="muted" style="text-transform:none;font-weight:400">· opened · closed · $</span></h2>
@@ -748,14 +766,14 @@ const VIEWS = {
     const wk = w.week || {}, st = w.stats || {};
     const rowc = (k, lab, c) => { c = c || {}; return `<div class="row"><div class="l">${lab}</div><div class="r">${c.n || 0} closed · ${c.won || 0} won · <span class="${cls(c.net)}">${money(c.net)}</span></div></div>`; };
     const above = w.above_mark || 0;
-    const weeks = (w.weeks || []).slice().reverse().map(x => `<div class="row"><div class="l">${String(x.week_end_utc).slice(0, 10)}<br><span class="muted">${x.why}</span></div><div class="r">wage <b>${money(x.wage)}</b><br><span class="muted">FX+index ${money(x.fx_index_net)} · equity ${money(x.equity)}</span></div></div>`).join("");
+    const weeks = (w.weeks || []).slice().reverse().map(x => `<div class="row"><div class="l">${String(x.week_end_utc).slice(0, 10)}<br><span class="muted">${x.why}</span></div><div class="r">wage <b>${money(x.wage)}</b><br><span class="muted">wage-able ${money(x.fx_index_net)} · equity ${money(x.equity)}</span></div></div>`).join("");
     const rec = (w.recent || []).map(t => `<div class="row"><div class="l">${t.symbol} <span class="muted">${t.class}${t.wage ? "" : " · builds"}</span></div><div class="r"><span class="${cls(t.net)}">${money(t.net)}</span> <span class="muted">${String(t.closed_utc).slice(5, 16).replace("T", " ")}</span></div></div>`).join("");
     return `<div class="grid2"><div class="kpi"><span class="muted">Equity</span><span class="big">${money(w.equity)}</span><span class="muted">balance ${money(w.balance)} · floating ${money(w.float)}</span></div>
       <div class="kpi"><span class="muted">Safe to withdraw</span><span class="big pos">${money(w.owed)}</span><span class="muted">paid since start ${money(w.paid_total)}</span></div></div>
       <div class="card"><div class="row"><div class="l">High-water mark</div><div class="r">${money(w.hwm)}</div></div>
       <div class="row"><div class="l">${above > 0 ? "Above the mark" : "To win back first"}</div><div class="r big ${above > 0 ? "pos" : above < 0 ? "neg" : ""}">${money(Math.abs(above))}</div></div>
-      <div class="row"><div class="l"><b>Wage so far this week</b><br><span class="muted">${w.wage_pct || 70}% of FX+index, decided after Fri 17:00 NY</span></div><div class="r big">${money(w.provisional_wage)}</div></div></div>
-      <div class="card"><div class="muted">This week (since ${String(w.week_start_utc).slice(0, 10)})</div>${rowc("fx", "FX", wk.fx)}${rowc("index", "Indices", wk.index)}${rowc("gold", "Gold (builds the account)", wk.gold)}${rowc("other", "Other (builds the account)", wk.other)}</div>
+      <div class="row"><div class="l"><b>Wage so far this week</b><br><span class="muted">${w.wage_share ? `edges ${w.wage_share.fx}% · gold ${w.wage_share.gold}%` : `${w.wage_pct || 100}% of FX+index`} of the profit, decided after Fri 17:00 NY · wage-able ${money(w.week_fx_index)}</span></div><div class="r big">${money(w.provisional_wage)}</div></div></div>
+      <div class="card"><div class="muted">This week (since ${String(w.week_start_utc).slice(0, 10)})</div>${rowc("fx", "FX", wk.fx)}${rowc("index", "Indices", wk.index)}${rowc("gold", w.wage_share ? `Gold (${w.wage_share.gold}% wage, ${100 - w.wage_share.gold}% builds)` : "Gold (builds the account)", wk.gold)}${rowc("other", w.wage_share ? `Oil / crypto / other (${w.wage_share.other}% wage)` : "Other (builds the account)", wk.other)}</div>
       <div class="card"><div class="muted">Weekly checks</div>${weeks || `<div class="muted">First check after Friday's close.</div>`}</div>
       <div class="card"><div class="muted">All real trades since the start</div>${rowc("fx", "FX", st.fx)}${rowc("index", "Indices", st.index)}${rowc("gold", "Gold", st.gold)}${rowc("other", "Other", st.other)}</div>
       <div class="card"><div class="muted">Recent closed trades</div>${rec || `<div class="muted">None yet.</div>`}</div>
