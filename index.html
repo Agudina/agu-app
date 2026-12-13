@@ -585,6 +585,14 @@ const VIEWS = {
       + row("If it fires", `buy ~${fx(W[6], 0)} at the next open<div class="muted">stop -${fx(W[7], 1)}% = ${fx(W[8], 0)} · out after 5 days</div>`)
       + row("1 oz at the stop", `${usd(W[9])} <div class="muted">needs about ${usd(W[10])} to stay within 4% · account ${W[11] == null ? "–" : usd(W[11])}</div>`)
       + (W[12] ? row("Last turn trade", `runs to ${esc(W[12])}`, "a new turn counts after that") : "");
+    // GOLD_TURN_BOTH_V1 (12 Dec 2026, Agu: "up and down turn bar, my strategy uses both, plus the expected bar") -- from the last close
+    if (W && W[3] != null && W[5] != null) { const c = +W[3], b = +W[5], n = b / 1.5;
+      h += `<div class="muted" style="margin:8px 0 2px 0;font-weight:600">Next close · both ways from ${fx(c)} · normal move ${fx(n, 2)}%</div>`
+        + row("<b>⬆️ Up turn bar</b> (+1.5×)", `<b>${fx(c * (1 + b / 100))}</b><div class="muted">+${fx(b, 2)}% · ${usd(c * b / 100)} per oz</div>`, "a close at or above = an UP turn")
+        + row("Expected bar (±1×)", `${fx(c * (1 - n / 100))} – ${fx(c * (1 + n / 100))}`, `a normal day closes inside this · ±${fx(n, 2)}% · ±${usd(c * n / 100)} per oz`)
+        + row("<b>⬇️ Down turn bar</b> (−1.5×)", `<b>${fx(c * (1 - b / 100))}</b><div class="muted">−${fx(b, 2)}% · ${usd(c * b / 100)} per oz</div>`, "a close at or below = a DOWN turn")
+        + (W[13] != null ? row("Last close", `${sgn(W[13], 2)}% = ${fx(Math.abs(W[14]), 1)}× normal ${Math.abs(W[14]) >= 1.5 ? P(W[13] > 0 ? "UP turn bar hit" : "DOWN turn bar hit", W[13] > 0 ? "g" : "r") : Math.abs(W[14]) >= 1 ? P("outside the expected bar", "y") : P("inside the expected bar")}`) : "");
+    }
     h += `<div class="sub" style="margin-top:4px">last check ${esc(G.ck || "–")} UTC${stale ? ` ${P("STALE -- restart gold_live", "r")}` : ""} · ${esc(G.why || "")}</div></div>`;
     // 3. live / paper lists
     const R = [["GTURN", "Turn", "3%+ below the 50-day + up day ≥ 1.5 × normal move → buy next open, 5 d", "backtest n27 +157 bp t 2.4"],
