@@ -272,7 +272,7 @@ const VIEWS = {
     const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
     const M = S.mt5 || {}, rk = M.rk || [], G = {}; (M.g || []).forEach(g => G[g[0]] = g);
     const rec = rk[0] !== false;
-    const D = {v1: ["4h v1 (LightGBM)", "UK100 + JPN225 buys · sells on paper"], v3a6: ["v3-A6", "first signal arms, the next one trades · 20 h"], v3b: ["v3-B", "buy now, each new B moves the exit 8 h"],
+    const D = {v1: ["4h v1 (LightGBM)", "UK100 + JPN225 buys · sells on paper"], v3a6: ["v3-A6", "the trading v3 (bounce edge) · first signal arms, the next one trades · 20 h"], v3b: ["v3-B", "record only since 15 Dec (fear scalp) · B-only signals go to the B record ledger below"],
       vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day"], rally: ["Rally start", "first close 3%+ above the 50-day, VIX ≤ 25 · 10 d"],
       usled: ["US-led rally", "US500 rally start → AUS200 + JPN225 · 10 d"], pull: ["Pullback in a rally", "6% below the rally high · 5 d"],
       bnc: ["Bounce buy full", "stretch −6 or deeper · 5 d"], bnch: ["Bounce buy half", "stretch −4..−6 · 5 d"],
@@ -280,7 +280,7 @@ const VIEWS = {
       gpb: ["Gold pullback", "first close 6% below the rally high · 5 d"], gturn: ["Gold Turn", "3%+ below the 50-day + a 1.5× up close · 5 d"],
       opb: ["Oil pullback (progressive)", "USOil uptrend, 2-3 up candles = 1.5× · 5 d"], cr: ["Crypto (VIX-LGBM)", "VIX > 20 + coin down day · same day · too-small trades still recorded"]};
     const line = k => { const g = G[k]; const d = D[k] || [k, ""]; if (!g) return row(`<b>${esc(d[0])}</b> ${P("no data")}`, "", d[1]);
-      const st = !g[1] ? P("off") : rec ? P("RECORD", "y") : P("LIVE", "g");
+      const st = !g[1] ? P("off") : (k === "v3b" && M.bro) ? P("RECORD ONLY", "y") : rec ? P("RECORD", "y") : P("LIVE", "g");   // BRECORD_V1
       return row(`<b>${esc(d[0])}</b> ${st}${g[8] ? " " + P(g[8] + " open", "y") : ""}`,
         `${g[3]} closed · ${g[4]} won<div class="${g[5] > 0 ? "pos" : g[5] < 0 ? "neg" : "muted"}">${sgn(g[5], 2)} $</div>`, `${esc(d[1])}${g[6] ? " · " + g[6] + " skipped" : ""}`); };
     const grp = (title, keys) => `<div class="card"><h2>${title}</h2>${keys.map(line).join("")}</div>`;
@@ -297,10 +297,10 @@ const VIEWS = {
     h += grp("Index & FX edges", ["v3a6", "v3b", "v1", "vix", "rally", "usled", "pull", "bnc", "bnch", "apb", "soff"]);
     h += grp("Gold edges (automatic)", ["gturn", "gpb"]);
     h += grp("Oil & crypto", ["opb", "cr"]);
-    const pv = M.pv || {}, pf = M.pf || {}, sp = M.sp || {};
+    const pv = M.pv || {}, pf = M.pf || {}, sp = M.sp || {}, pb = M.pb || {};
     const pl = (n, o) => row(`<b>${n}</b>`, `${o.n || 0} closed · ${o.won || 0} won<div class="${(o.R || 0) > 0 ? "pos" : (o.R || 0) < 0 ? "neg" : "muted"}">${sgn(o.R || 0, 2)} R · ${sgn(o.money || 0, 2)} $</div>`, (o.open || []).length ? (o.open || []).length + " open" : "");
     h += `<div class="card"><h2>Paper ledgers <span class="muted" style="text-transform:none;font-weight:400">· kept to compare, no orders</span></h2>
-      ${pl("Fear-fading v3", pf)}${pl("Old v3 rule (buy the first signal)", pv)}
+      ${M.bro ? row("<b>v3-B record</b>", `${pb.n || 0} closed · ${pb.won || 0} won<div class="${(pb.R || 0) > 0 ? "pos" : (pb.R || 0) < 0 ? "neg" : "muted"}">${sgn(pb.R || 0, 2)} R · ${sgn(pb.money || 0, 2)} $</div>`, `since 15 Dec · B-only signals${pb.o ? " · " + pb.o + " open" : ""}`) : ""}${pl("Fear-fading v3", pf)}${pl("Old v3 rule (buy the first signal)", pv)}
       ${row("<b>4h v1 sells</b>", `${sp.n || 0} recorded · ${sp.c || 0} closed`, (sp.l || []).join(", "))}</div>`;
     const J = (S.gstop || {}).j;
     h += `<div class="card"><h2>Your manual gold <span class="muted" style="text-transform:none;font-weight:400">· review 12 Mar 2027</span></h2>
@@ -805,6 +805,25 @@ const VIEWS = {
     const f = (v, d) => v == null ? "–" : (+v).toLocaleString(undefined, {minimumFractionDigits: d, maximumFractionDigits: d});
     const T = S.it || {}, C = (T.cards || []).slice().sort((p, q) => (q.m === "JPN225") - (p.m === "JPN225"));   // JPN225 (your manual market) first
     let h = how("how-iturn", "The gold Turn Watch, for every index. Normal daily move = 20-day volatility; the Turn bar = 1.5 x that = the ONE daily close up that would be a turn while the index is 3%+ below its 50-day. The stop is the '1-in-10' stop: only 1 in 10 turn-zone situations since 2000 fell that far within 5 days (20-day volatility keeps that rate best). A WATCH for your own trading -- the gold-style Turn did not pass as a rule on the indices (research dec6).");
+    // TSELL_V1 (15 Dec 2026, Agu leads): the Trend Sell -- live RECORD, no money; judged at 30 trades
+    { const TS = S.ts || {}, V = TS.v || {};
+      const vr = (k, nm) => { const v = V[k] || V[k.replace("day-", "")] || [0, 0, null, null, null];
+        return row(`<b>${nm}</b>${(TS.sp || []).includes(k) ? ' <span class="pill r">STOPPED</span>' : ""}`, `${v[0]} closed · ${v[1]} won<div class="${v[2] > 0 ? "pos" : v[2] < 0 ? "neg" : "muted"}">${v[2] == null ? "–" : sgn(v[2], 0) + " bp"} · ${v[3] == null ? "–" : sgn(v[3], 2) + " R"}</div>`, `t ${v[4] == null ? "–" : sgn(v[4], 2)} · go-live check at 30`); };
+      h += `<div class="card"><h2>📉📈 Trend Sell + flow map <span class="muted" style="text-transform:none;font-weight:400">· your rules · live RECORD, no money</span></h2>
+        <div class="sub">3%+ below the 50-day + a daily close ≥ 1.5× the normal move below the previous close → SELL at the next open (6 pm). Two exits side by side.</div>
+        ${TS.v ? `<div class="muted" style="margin:6px 0 2px 0;font-weight:600">Single 1.5× day</div>` + vr("day-5d", "Exit after 5 days") + vr("day-turn", "Exit on a progressive up turn")
+          + `<div class="muted" style="margin:8px 0 2px 0;font-weight:600">Progressive red run <span style="font-weight:400">(2+ red candles = 1.5×, not after an up turn · your call, judged in March)</span></div>` + vr("run-5d", "Exit after 5 days") + vr("run-turn", "Exit on a progressive up turn")
+          + `<div class="muted" style="margin:10px 0 2px 0;font-weight:600">📈 Buy side of your flow map <span style="font-weight:400">(since 15 Dec · exits: 5 days / progressive down turn)</span></div>`   /* FLOWMAP_V1 */
+          + [["bday", "DOWN", "Straight buy · downtrend"], ["brun", "DOWN", "Progressive buy · downtrend"], ["bday", "RALLY", "Straight buy · rally"], ["brun", "RALLY", "Progressive buy · rally"]].map(([kd, z, nm]) => {
+              const a = V[`${kd}-${z}-5d`] || [0, 0, null], b = V[`${kd}-${z}-turn`] || [0, 0, null];
+              const c = v => `<span class="${v[2] > 0 ? "pos" : v[2] < 0 ? "neg" : "muted"}">${v[2] == null ? "–" : sgn(v[2], 0) + " bp"}</span>`;
+              const stp = ["5d", "turn"].filter(x => (TS.sp || []).includes(`${kd}-${z}-${x}`));   // EXPAND_V1
+              return row(`<b>${nm}</b>${stp.length ? ` <span class="pill r">STOPPED ${stp.join("+")}</span>` : ""}`, `5d ${a[0]} · ${c(a)}<div>turn ${b[0]} · ${c(b)}</div>`, `${a[1]} of ${a[0]} won (5 days) · go-live check at 30`); }).join("")
+          : `<div class="muted">Starts with the next daily close once the tsell_live job runs.</div>`}
+        ${(TS.o || []).map(o => row(`<b>${esc(o[0])}</b> ${P("open · " + o[1], "y")}`, `<span class="${o[4] > 0 ? "pos" : o[4] < 0 ? "neg" : ""}">${sgn(o[4], 0)} bp</span>`, `sold ${f(o[2], 5)} · ${esc(o[3])}`)).join("")}
+        ${(TS.l || []).map(x => row(`${esc(x[0])} <b>${esc(x[1])}</b> <span class="muted">${esc(x[2])}</span>`, `<span class="${x[3] > 0 ? "pos" : "neg"}">${sgn(x[3], 0)} bp</span>`, esc(x[4]))).join("")}
+        ${(TS.td || []).length ? `<div class="sub" style="margin-top:4px">Last close: ${(TS.td || []).map(x => `${esc(x[0])} ${x[1] == null ? "" : sgn(x[1], 1) + "×"} (${x[2] == null ? "" : sgn(x[2], 1) + "% vs 50-day"})${x[3] ? " 📉" : ""}`).join(" · ")}</div>` : ""}
+        <div class="sub">${TS.n || 18} markets (all FX, indices, gold, silver, oil). Early stop: 15+ trades averaging below −0.30 R → STOPPED. Go-live rule (set 15 Dec, before any trade): at 30 trades, average > 0 with t ≥ 2 → live (you pick the exit); below 0 → off. Last check ${esc(TS.ck || "–")} UTC.</div></div>`; }
     if (!C.length) return h + `<div class="card"><h2>Index Turn</h2><div class="muted">No data yet -- the index_turn job writes it every 30 min.</div></div>`;
     for (const x of C) {
       const zone = x.fired ? P("TURN DAY", "g") : x.armed ? P("turn zone (3%+ below)", "y") : P("not in the turn zone");
