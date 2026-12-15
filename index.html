@@ -272,8 +272,8 @@ const VIEWS = {
     const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
     const M = S.mt5 || {}, rk = M.rk || [], G = {}; (M.g || []).forEach(g => G[g[0]] = g);
     const rec = rk[0] !== false;
-    const D = {v1: ["4h v1 (LightGBM)", "UK100 + JPN225 buys · sells on paper"], v3a6: ["v3-A6", "the trading v3 (bounce edge) · first signal arms, the next one trades · 20 h"], v3b: ["v3-B", "record only since 15 Dec (fear scalp) · B-only signals go to the B record ledger below"],
-      vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day"], rally: ["Rally start", "first close 3%+ above the 50-day, VIX ≤ 25 · 10 d"],
+    const D = {v1: ["4h v1 (LightGBM)", "UK100 + JPN225 buys · sells on paper"], v3a6: ["v3-A6", "the trading v3 (bounce edge) · first signal arms, the next one trades · 20 h · JPN225 on paper (15 Dec)"], v3b: ["v3-B", "record only since 15 Dec (fear scalp) · back to live at 30 record trades with average > 0 and t ≥ 2"],
+      vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day · live: NAS100, US500, US30 only (others on paper, 15 Dec)"], rally: ["Rally start", "first close 3%+ above the 50-day, VIX ≤ 25 · 10 d"],
       usled: ["US-led rally", "US500 rally start → AUS200 + JPN225 · 10 d"], pull: ["Pullback in a rally", "6% below the rally high · 5 d"],
       bnc: ["Bounce buy full", "stretch −6 or deeper · 5 d"], bnch: ["Bounce buy half", "stretch −4..−6 · 5 d"],
       apb: ["Asia pullback + 1.5×", "JPN225 above its 50-day, 2%+ off the high, then a 1.5× up day · 5 d"], soff: ["Selloff hedge", "shorts while VIX > 20 and rising"],
@@ -875,7 +875,7 @@ const VIEWS = {
       ${row("<b>v3-A6 armed</b>", (M.a || []).length ? esc(M.a.join(", ")) : `<span class="muted">none</span>`, "the next A6 signal on these markets will be the trade")}
       ${row("<b>Hedge handed to bounce</b>", (M.ns || []).length ? esc(M.ns.join(", ")) : `<span class="muted">none</span>`)}</div>`;
     const EN = {v1: ["4h v1", "LightGBM on 4h bars, UK100 + JPN225 · 8 h (24 h deep-dip buys) · half risk when VIX <= 20 · SELLS on paper since 6 Dec"], v3a6: ["v3-A6", "first signal arms, the next A6 signal is the trade · 20 h"], v3b: ["v3-B", "buys now, each new B signal moves the exit 8 h later"],
-      vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day"], cr: ["Crypto trial", "inside the VIX edge"],
+      vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day · live: NAS100, US500, US30 only (others on paper, 15 Dec)"], cr: ["Crypto trial", "inside the VIX edge"],
       bnc: ["Bounce buy full", "stretch -6 or deeper, first VIX close below its 5-day avg · 5 days"], bnch: ["Bounce buy half", "stretch -4..-6 · 5 days"],
       rally: ["Rally start", "first close 3%+ above the 50-day, VIX <= 25 · 10 days"], usled: ["US-led rally", "US500 rally start -> AUS200 + JPN225 buy at their next open · 10 days"], pull: ["Pullback in a rally", "6% below the rally high · 5 days"],
       opb: ["Oil pullback", "USOil above its 50-day, 2%+ off its 20-day high, then 2-3 up candles that together make 1.5x the normal move · 5 days · record only"],
