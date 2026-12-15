@@ -824,6 +824,16 @@ const VIEWS = {
         ${(TS.l || []).map(x => row(`${esc(x[0])} <b>${esc(x[1])}</b> <span class="muted">${esc(x[2])}</span>`, `<span class="${x[3] > 0 ? "pos" : "neg"}">${sgn(x[3], 0)} bp</span>`, esc(x[4]))).join("")}
         ${(TS.td || []).length ? `<div class="sub" style="margin-top:4px">Last close: ${(TS.td || []).map(x => `${esc(x[0])} ${x[1] == null ? "" : sgn(x[1], 1) + "×"} (${x[2] == null ? "" : sgn(x[2], 1) + "% vs 50-day"})${x[3] ? " 📉" : ""}`).join(" · ")}</div>` : ""}
         <div class="sub">${TS.n || 18} markets (all FX, indices, gold, silver, oil). Early stop: 15+ trades averaging below −0.30 R → STOPPED. Go-live rule (set 15 Dec, before any trade): at 30 trades, average > 0 with t ≥ 2 → live (you pick the exit); below 0 → off. Last check ${esc(TS.ck || "–")} UTC.</div></div>`; }
+    { const Y = S.yd || {};   // DOTS2027_V1 (15 Dec 2026, Agu: "dots for what to expect next year")
+      if ((Y.m || []).length || (Y.c || []).length) {
+        const dl = a => a.map(x => `<b>${esc(x[0])}</b> <span class="muted">(${sgn(x[1], 0)} bp)</span>`).join(" · ");
+        h += `<div class="card"><h2>🔵 2027 dots <span class="muted" style="text-transform:none;font-weight:400">· forecast, written 15 Dec 2026</span></h2>
+          <div class="sub">A market whose downtrend sells made money in 2026 (a sell year) → its downtrend buys (straight + progressive, 5 days) are expected to do better in 2027.</div>
+          ${row("Indices + gold", dl(Y.m || []), `2026 sells avg in brackets · data to ${esc((Y.to || [])[0] || "–")}`)}
+          ${row("Clean set (FX + other indices)", dl(Y.c || []), `data to ${esc((Y.to || [])[1] || "–")}`)}
+          ${row("No dot (not a sell year)", esc((Y.o || []).join(", ")))}
+          ${row("Backtest", "after a sell year: +55 vs +5 bp · +21 vs −13 bp", "right direction on both sets, t 1.3 / 1.2 → not proven")}
+          <div class="sub">Judged at the end of 2027: the dot markets' downtrend buys vs the other markets. A forecast to check, not a trading rule.</div></div>`; } }
     if (!C.length) return h + `<div class="card"><h2>Index Turn</h2><div class="muted">No data yet -- the index_turn job writes it every 30 min.</div></div>`;
     for (const x of C) {
       const zone = x.fired ? P("TURN DAY", "g") : x.armed ? P("turn zone (3%+ below)", "y") : P("not in the turn zone");
