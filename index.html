@@ -267,15 +267,59 @@ const VIEWS = {
       <div style="margin-top:8px"><button class="btn ghost" onclick='send({a:"live",sys:${JSON.stringify(sy)},sym:${JSON.stringify(sym)}}, "Put ${esc(sy)} ${esc(sym)} back on LIVE now?")'>Put back on live</button></div></div>`; }).join("");
     return h;
   },
-  edges() {
-    return goldCard() + Object.entries(S.sys || {}).map(([n, s]) => `<div class="card"><h2>${esc(n)}</h2>
+  edges() {   // EDGECARD_V1 (14 Dec 2026, Agu: "the edge card is outdated") -- every edge as it stands now on Liquid MT5
+    const P = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
+    const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
+    const M = S.mt5 || {}, rk = M.rk || [], G = {}; (M.g || []).forEach(g => G[g[0]] = g);
+    const rec = rk[0] !== false;
+    const D = {v1: ["4h v1 (LightGBM)", "UK100 + JPN225 buys · sells on paper"], v3a6: ["v3-A6", "first signal arms, the next one trades · 20 h"], v3b: ["v3-B", "buy now, each new B moves the exit 8 h"],
+      vix: ["VIX index edge", "VIX > 20 + down day + LightGBM · 1 day"], rally: ["Rally start", "first close 3%+ above the 50-day, VIX ≤ 25 · 10 d"],
+      usled: ["US-led rally", "US500 rally start → AUS200 + JPN225 · 10 d"], pull: ["Pullback in a rally", "6% below the rally high · 5 d"],
+      bnc: ["Bounce buy full", "stretch −6 or deeper · 5 d"], bnch: ["Bounce buy half", "stretch −4..−6 · 5 d"],
+      apb: ["Asia pullback + 1.5×", "JPN225 above its 50-day, 2%+ off the high, then a 1.5× up day · 5 d"], soff: ["Selloff hedge", "shorts while VIX > 20 and rising"],
+      gpb: ["Gold pullback", "first close 6% below the rally high · 5 d"], gturn: ["Gold Turn", "3%+ below the 50-day + a 1.5× up close · 5 d"],
+      opb: ["Oil pullback (progressive)", "USOil uptrend, 2-3 up candles = 1.5× · 5 d"], cr: ["Crypto (VIX-LGBM)", "VIX > 20 + coin down day · same day · too-small trades still recorded"]};
+    const line = k => { const g = G[k]; const d = D[k] || [k, ""]; if (!g) return row(`<b>${esc(d[0])}</b> ${P("no data")}`, "", d[1]);
+      const st = !g[1] ? P("off") : rec ? P("RECORD", "y") : P("LIVE", "g");
+      return row(`<b>${esc(d[0])}</b> ${st}${g[8] ? " " + P(g[8] + " open", "y") : ""}`,
+        `${g[3]} closed · ${g[4]} won<div class="${g[5] > 0 ? "pos" : g[5] < 0 ? "neg" : "muted"}">${sgn(g[5], 2)} $</div>`, `${esc(d[1])}${g[6] ? " · " + g[6] + " skipped" : ""}`); };
+    const grp = (title, keys) => `<div class="card"><h2>${title}</h2>${keys.map(line).join("")}</div>`;
+    const c = M.c || [0, 0, 0];
+    let h = how("how-edges", "Every edge as it runs NOW on the Liquid MT5 account (110685). RECORD = every signal is traded on paper with live prices, stops and exits, no orders. An edge is judged at 30 closed trades: average R > 0 and t ≥ 2 to go live, well below its backtest = switched off.");
+    h += `<div class="grid2"><div class="kpi"><span class="muted">Closed on MT5</span><span class="big">${c[0]}</span><span class="muted">${c[1]} won · <span class="${c[2] > 0 ? "pos" : c[2] < 0 ? "neg" : ""}">${sgn(c[2], 2)} $</span></span></div>
+      <div class="kpi"><span class="muted">Mode</span><span class="big">${rec ? "RECORD" : "LIVE"}</span><span class="muted">${rec ? "no orders sent" : "real orders"}</span></div></div>`;
+    if (rk.length) h += `<div class="card"><h2>Rules in force</h2>
+      ${row("Each non-gold edge", `max <b>${rk[1]}%</b> per trade`, "a smallest trade above that is skipped live")}
+      ${row("All edges together", `max <b>${rk[2]}%</b> open risk`, "gold sits outside this")}
+      ${row("Gold", `its own limit (${rk[3]}%)`, "gold does not follow the edge limits")}
+      ${row("Crypto spread", `max ${rk[4]} bp`, "Liquid spreads are tiny; this only blocks spikes")}
+      ${row("Fear-fading days", rk[5] ? P("v3 → paper", "y") : P("off"), "VIX below its 5-day average")}</div>`;
+    h += grp("Index & FX edges", ["v3a6", "v3b", "v1", "vix", "rally", "usled", "pull", "bnc", "bnch", "apb", "soff"]);
+    h += grp("Gold edges (automatic)", ["gturn", "gpb"]);
+    h += grp("Oil & crypto", ["opb", "cr"]);
+    const pv = M.pv || {}, pf = M.pf || {}, sp = M.sp || {};
+    const pl = (n, o) => row(`<b>${n}</b>`, `${o.n || 0} closed · ${o.won || 0} won<div class="${(o.R || 0) > 0 ? "pos" : (o.R || 0) < 0 ? "neg" : "muted"}">${sgn(o.R || 0, 2)} R · ${sgn(o.money || 0, 2)} $</div>`, (o.open || []).length ? (o.open || []).length + " open" : "");
+    h += `<div class="card"><h2>Paper ledgers <span class="muted" style="text-transform:none;font-weight:400">· kept to compare, no orders</span></h2>
+      ${pl("Fear-fading v3", pf)}${pl("Old v3 rule (buy the first signal)", pv)}
+      ${row("<b>4h v1 sells</b>", `${sp.n || 0} recorded · ${sp.c || 0} closed`, (sp.l || []).join(", "))}</div>`;
+    const J = (S.gstop || {}).j;
+    h += `<div class="card"><h2>Your manual gold <span class="muted" style="text-transform:none;font-weight:400">· review 12 Mar 2027</span></h2>
+      ${J ? row("<b>Journal</b>", `${J.n} trades · avg ${J.avg_R == null ? "–" : sgn(J.avg_R, 2) + " R"}`, `${J.days_left} days to the review · details in the Gold tab`)
+          : `<div class="muted">The journal starts once Install-GoldStop15.ps1 has run (gold_copy_master V1.2).</div>`}
+      ${row("Size / exit", "calc at 6% · exit 1.5× daily move", "copy account 110809 copies every manual gold trade")}
+      ${row("Manual JPN225", P("on hold until March", "y"), "your call, 13 Dec -- gold only until the review")}</div>`;
+    h += `<div class="card"><h2>Tested and dropped</h2>
+      ${row("AUDUSD sell (fading reversal)", P("FAIL", "r"))}${row("Platinum on the gold rules", P("FAIL", "r"))}
+      ${row("Gold sells", P("FAIL", "r"))}${row("JPN225 sells · JPN225 progressive turn", P("FAIL", "r"))}
+      ${row("Double verification (JPN225, as first coded)", P("FAIL", "r"), "did not match your marked dates -- definition to refine, then retest on gold")}</div>`;
+    const old = goldCard() + Object.entries(S.sys || {}).map(([n, s]) => `<div class="card"><h2>${esc(n)}</h2>
       <div class="row"><div class="l">Verdict</div><div class="r">${verdictPill(s.v)}</div></div>
-      <div class="row"><div class="l">Closed live trades</div><div class="r">${s.n || 0} <span class="muted">(${n === "DL1" ? "checkpoint 20" : "judged at 20 / 30"})</span></div></div>
-      <div class="bar"><i style="width:${Math.min(100, 100*(s.n||0)/20)}%"></i></div>
+      <div class="row"><div class="l">Closed live trades</div><div class="r">${s.n || 0}</div></div>
       <div class="row"><div class="l">Live average</div><div class="r">${s.avg == null ? "–" : sgn(s.avg) + " bp"}${s.win != null ? ` · ${Math.round(100*s.win)}% wins` : ""}</div></div>
       <div class="row"><div class="l">Test average</div><div class="r">${s.test == null ? "–" : sgn(s.test) + " bp"}</div></div>
-      <div class="row"><div class="l">Real cost (round trip)</div><div class="r">${s.fill == null ? "–" : sgn(s.fill) + " bp"} <span class="muted">vs ${s.budget == null ? "–" : (+s.budget).toFixed(1)} bp assumed</span></div></div>
-      <div class="row"><div class="l">Net profit</div><div class="r ${s.net > 0 ? "pos" : s.net < 0 ? "neg" : ""}">${money(s.net)}</div></div></div>`).join("") || `<div class="empty">No decay report yet.</div>`;
+      <div class="row"><div class="l">Net profit</div><div class="r ${s.net > 0 ? "pos" : s.net < 0 ? "neg" : ""}">${money(s.net)}</div></div></div>`).join("");
+    h += fold("edges-old", `<h2 style="display:inline">Old cTrader systems <span class="muted" style="text-transform:none;font-weight:400">· 1D · DL1 · 4h cBots · AguGold</span></h2>`, old || `<div class="muted">no decay report</div>`);
+    return h;
   },
   calc() {
     const C = S.calc || {}, R = S.rev;
@@ -557,6 +601,41 @@ const VIEWS = {
     if (W && W[1]) h += `<div class="card alert"><h2>⚠️ Deep dip warning</h2>
       ${row(`Day <b>${W[2] ?? "?"}</b> in the deep zone`, P(W[2] === 1 ? "NEW" : "ongoing", "r"), "gold 6%+ below its 50-day")}
       <div class="sub">Bigger swings BOTH ways here (2008 turns: -601 / +1,049 bp). Do NOT buy the dip itself (Deep is paper). The TURN is the trade, and the stop matters most in this zone.</div></div>`;
+    // GSTOP15_V1 (12 Dec 2026, Agu): your manual gold trade -- sizing at 6%, the ACTUAL stop = 1.5 x the daily move
+    { const GS = S.gstop || {}, gm = GS.g || [];
+      const stTxt = s => s === "yours" ? P("✓ set at your level", "g") : s === "other" ? P("different stop", "y") : P("⚠️ NO STOP in MT5", "r");
+      const wTxt = w => w === "TURN" ? P("TURN against you (1.5×)", "r") : w === "WARN" ? P("warning (1× against)", "y") : "";
+      h += `<div class="card${(GS.p || []).some(x => x[15] !== "yours" || x[20] === "TURN") ? " alert" : ""}"><h2>Your gold trade <span class="muted" style="text-transform:none;font-weight:400">· stop = 1.5 × daily move · size at 6%</span></h2>`;
+      const SZ = GS.sz;   // V1.3: size for the next manual trade (100% at the 6% calc, 50% from $500)
+      if (SZ) h += row("<b>Next trade size</b>", `<b>${SZ.fits ? SZ.lots + " lot (" + Math.round(SZ.lots * 100) + " oz)" : "1 oz does not fit"}</b><div class="muted">${usd(SZ.loss6)} at the 6% calc</div>`,
+          `${fx(SZ.pct, 0)}% of the balance at 6%${SZ.tier ? " (from $" + fx(SZ.tier, 0) + ")" : " · 50% from $500"}${SZ.fits ? "" : " · 1 oz needs about " + usd(SZ.balance_for_1)}`);
+      if (GS.old || !GS.g) h += `<div class="muted">Waiting for gold_copy_master V1.3 (restart it).</div>`;
+      else if (!(GS.p || []).length) h += row("No manual gold trade open", `<span class="muted">1.5× = ${fx(gm[1], 2)}% · ~${usd(gm[2])}/oz</span>`,
+          `daily move ${fx(gm[0], 2)}% · today ${gm[4] == null ? "–" : sgn(gm[4], 2) + "%"} (${gm[5] == null ? "–" : fx(gm[5], 2)}× move) · 6% sizing = ~${usd(gm[3])}/oz`);
+      else (GS.p || []).forEach(x => {
+        h += row(`<b>${esc(x[1])} ${x[2]} lot</b> at ${fx(x[3], 2)}`, `${money(x[17])}`, `ticket ${esc(x[0])}`)
+          + row("Daily move <span class='muted'>(fixed at entry)</span>", `${fx(x[4], 2)}%`, "20-day normal move of gold's daily closes")
+          + row("<b>Your stop</b> (1.5 × move)", `<b>${fx(x[6], 2)}</b><div class="muted">${x[1] === "BUY" ? "-" : "+"}${fx(x[5], 2)}% · lose ${usd(x[8])} = ${fx(x[9], 1)}% of balance</div>`, "the level to put in MT5")
+          + row("MT5 stop now", `${stTxt(x[15])}${x[16] ? `<div class="muted">${fx(x[16], 2)}</div>` : ""}`, x[15] === "yours" ? "the copy account copies it" : `set ${fx(x[6], 2)} on the trade -- the copy account follows`)
+          + row("Price now", `${fx(x[12], 2)}<div class="muted">${x[13] > 0 ? fx(x[13], 2) + "% · " + usd(x[14]) + " to your stop" : "PAST your stop level"}</div>`)
+          + row("Today's move", `${x[18] == null ? "–" : sgn(x[18], 2) + "%"} ${wTxt(x[20])}<div class="muted">${x[19] == null ? "" : (x[19] > 0 ? fx(x[19], 2) + "× daily move against you" : fx(-x[19], 2) + "× daily move with you")}</div>`, "1.5× against = the market may be turning")
+          + row("6% (sizing only)", `${fx(x[7], 2)}<div class="muted">${usd(x[10])} = ${fx(x[11], 1)}% of balance</div>`, "used to calculate the size, not the exit");
+      });
+      h += `<div class="sub" style="margin-top:4px">Size is calculated at 6% (100% of the balance, 50% from $500); your actual exit is 1.5 × the daily move -- reaching it can mean the market is changing.${GS.stale ? " " + P("STALE -- restart gold_copy_master", "r") : ""}</div></div>`; }
+    // MJOURNAL_V1 (12 Dec 2026, Agu): manual gold trade journal -- under investigation, review 12 Mar 2027
+    { const J = (S.gstop || {}).j;
+      if (J) { const pc = v => v == null ? "–" : fx(v, 0) + "%";
+        h += `<div class="card"><h2>Manual trade journal <span class="muted" style="text-transform:none;font-weight:400">· review ${esc(J.review_on)} · ${J.days_left} days left</span></h2>`
+          + row("Trades recorded", `<b>${J.n}</b>`, `${J.n_live} since 12 Dec · ${J.n - J.n_live} back-filled from MT5 history`)
+          + row("Won / lost", `${J.won} / ${J.lost}`, `win rate ${pc(J.win_rate)}`)
+          + row("<b>Average R</b>", `<b>${J.avg_R == null ? "–" : sgn(J.avg_R, 2)}</b>${J.t == null ? "" : `<div class="muted">t ${fx(J.t, 2)}</div>`}`, "R = result ÷ distance to your 1.5× stop")
+          + row("Average win / loss", `${J.avg_win_R == null ? "–" : sgn(J.avg_win_R, 2)} / ${J.avg_loss_R == null ? "–" : fx(J.avg_loss_R, 2)} R`)
+          + row("Net", money(J.net_usd), "main account, after costs")
+          + row("<b>Growth per trade</b> at your sizing", J.growth_per_trade_pct == null ? "–" : P(sgn(J.growth_per_trade_pct, 1) + "%", J.growth_per_trade_pct > 0 ? "g" : "r"), "your sizing (100%, 50% from $500) at the 1.5× stop -- does it still grow?")
+          + row("Stop set at your 1.5× level", pc(J.stop_yours_pct), `${J.beyond_stop} trade(s) lost more than 1.1 R`)
+          + (J.open || []).map(o => row(`Open: <b>${esc(o[0])} ${o[1]}</b> at ${fx(o[2], 2)}`, `stop ${fx(o[3], 2)}`, `MT5 stop: ${esc(o[4])}`)).join("")
+          + (J.last || []).map(x => row(`${esc(x[0])} <b>${esc(x[1])}</b>${x[4] ? " " + P("back-filled") : ""}`, `${x[2] == null ? "–" : sgn(x[2], 2) + " R"} · ${money(x[3])}`)).join("")
+          + `<div class="sub" style="margin-top:4px">Recorded automatically from MT5 (gold_copy_master V1.3). Questions for the review: MT5\\goldcopy\\JOURNAL_PREREG.txt</div></div>`; } }
     // 2. turn watch
     const ckAge = G.ck ? (Date.parse(S.t.replace(" ", "T") + "Z") - Date.parse(G.ck + "Z")) / 3600000 : null;
     const stale = ckAge != null && ckAge > 30 && !/weekend/.test(G.why || "");
