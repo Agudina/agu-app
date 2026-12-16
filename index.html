@@ -601,6 +601,22 @@ const VIEWS = {
     if (W && W[1]) h += `<div class="card alert"><h2>⚠️ Deep dip warning</h2>
       ${row(`Day <b>${W[2] ?? "?"}</b> in the deep zone`, P(W[2] === 1 ? "NEW" : "ongoing", "r"), "gold 6%+ below its 50-day")}
       <div class="sub">Bigger swings BOTH ways here (2008 turns: -601 / +1,049 bp). Do NOT buy the dip itself (Deep is paper). The TURN is the trade, and the stop matters most in this zone.</div></div>`;
+    // BUCKETS_V1 (16 Dec 2026, Agu): money tagged INVESTMENT risks 100%, GROWTH 50% once the growth part reaches $500
+    { const B = (S.gstop || {}).bk;
+      if (B) {
+        const m2 = v => "$" + nfx(v, 2), P2 = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
+        const rw = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
+        h += `<div class="card"><h2>💰 Your gold money <span class="muted" style="text-transform:none;font-weight:400">· two parts, one account</span></h2>
+          ${rw("🌱 <b>Growth</b>", `<b>${m2(B.growth)}</b><div class="muted">risks ${B.gpct}% = ${m2(B.rg)}</div>`, "100% until this part reaches $500, then 50%")}
+          ${rw("💼 <b>Investment</b>", `<b>${m2(B.investment)}</b><div class="muted">risks ${B.ipct}% = ${m2(B.ri)}</div>`, "100% until this part reaches $500, then 50% · funded from your wage")}
+          ${rw("<b>Gold limit</b>", `<b>${m2(B.risk)}</b><div class="muted">${B.pct == null ? "–" : B.pct + "% of the balance"}</div>`, "at the 6% calc stop · the calculator uses this")}
+          ${rw("🏧 <b>Investment payout</b>", `<b>${m2(B.inv_payout || 0)}</b>`, "50% of this month's investment profit above its high point, paid at the month close")}
+          ${rw("➡️ <b>Growth 25%</b>", "to the edges account 110809", "each month end · 75% keeps building growth")}
+          ${(B.wpending || []).map(d => rw(`⏳ <b>Withdrawal ${m2(d[1])}</b>`, `<button class="btn" style="margin:2px" onclick='send({a: "mt", op: "tag", kind: "wd", deposit: "${esc(String(d[0]))}", tag: "investment"}, "Book the ${m2(d[1])} withdrawal FROM INVESTMENT?")'>💼 From investment</button><button class="btn ghost" style="margin:2px" onclick='send({a: "mt", op: "tag", kind: "wd", deposit: "${esc(String(d[0]))}", tag: "growth"}, "Book the ${m2(d[1])} withdrawal FROM GROWTH (your wage)?")'>🌱 From growth (wage)</button>`, `${esc(d[2])} UTC · booked investment ${m2(d[3])} / growth ${m2(d[4])} until you tag it`)).join("")}
+          ${rw("Results so far", `growth <span class="${(B.pnl || {}).growth > 0 ? "pos" : (B.pnl || {}).growth < 0 ? "neg" : ""}">${sgn((B.pnl || {}).growth || 0, 2)}</span> · investment <span class="${(B.pnl || {}).investment > 0 ? "pos" : (B.pnl || {}).investment < 0 ? "neg" : ""}">${sgn((B.pnl || {}).investment || 0, 2)}</span>`, "each result split by each part's share of the risk")}
+          ${(B.pending || []).map(d => rw(`⏳ <b>Untagged deposit ${m2(d[1])}</b>`, `<button class="btn" style="margin:2px" onclick='send({a: "mt", op: "tag", deposit: "${esc(String(d[0]))}", tag: "investment"}, "Tag the ${m2(d[1])} deposit as INVESTMENT?\\n100% risk at the 6% calc stop until the investment part is $500, then 50%; half of its monthly profit is paid out.")'>💼 Investment</button><button class="btn ghost" style="margin:2px" onclick='send({a: "mt", op: "tag", deposit: "${esc(String(d[0]))}", tag: "growth"}, "Tag the ${m2(d[1])} deposit as GROWTH?")'>🌱 Growth</button>`, `${esc(d[2])} UTC · counted as growth until tagged`)).join("")}
+          ${(B.deposits || []).length ? `<div class="sub" style="margin-top:4px">Deposits: ${(B.deposits || []).map(d => `${esc(d[0])} ${m2(d[1])} ${P2(d[2] ? d[2] : "untagged", d[2] === "investment" ? "y" : d[2] ? "g" : "")}`).join(" · ")}</div>` : ""}
+          <div class="sub">Tag once, when money arrives or leaves (Telegram buttons or here). Money tagged Investment is money you can afford to lose completely. Month end: growth 25% → edges account 110809 · investment: 50% of its monthly profit paid out to you.</div></div>`; } }
     // DESK_V1 (15 Dec 2026, Agu): the trade calculator -- symbol, direction, lots, take-profit; Send locks above your limit
     { const DK = (S.gstop || {}).dk || {}, MKs = Object.keys(DK).filter(k => DK[k]);
       if (MKs.length) {
@@ -927,7 +943,7 @@ const VIEWS = {
       <div class="card"><div class="row"><div class="l">High-water mark</div><div class="r">${money(w.hwm)}</div></div>
       <div class="row"><div class="l">${above > 0 ? "Above the mark" : "To win back first"}</div><div class="r big ${above > 0 ? "pos" : above < 0 ? "neg" : ""}">${money(Math.abs(above))}</div></div>
       <div class="row"><div class="l"><b>Wage so far this week</b><br><span class="muted">${w.wage_share ? `edges ${w.wage_share.fx}% · gold ${w.wage_share.gold}%` : `${w.wage_pct || 100}% of FX+index`} of the profit, decided after Fri 17:00 NY · wage-able ${money(w.week_fx_index)}</span></div><div class="r big">${money(w.provisional_wage)}</div></div></div>
-      ${w.withdraw_due ? `<div class="card alert"><b>💸 Withdraw now: ${money(w.withdraw_due.amount)}</b><div class="muted">the ${esc(w.withdraw_due.month)} wage -- move it to the capital account 110809</div></div>` : ""}
+      ${w.withdraw_due ? `<div class="card alert"><b>💸 Month ${esc(w.withdraw_due.month)}: move ${money(w.withdraw_due.amount)} to the EDGES account 110809</b><div class="muted">the growth 25% -- it builds your edges account${w.withdraw_due.investment ? ` · investment payout ${money(w.withdraw_due.investment)} is yours to keep` : ""}</div></div>` : ""}
       <div class="card"><div class="muted">This month (${esc(w.month || "")}) · withdrawn once a month</div>
         <div class="row"><div class="l">Wage decided this month</div><div class="r">${money(w.month_wage)}</div></div>
         <div class="row"><div class="l">Owed (not yet withdrawn)</div><div class="r">${money(w.owed)}</div></div>
@@ -1126,7 +1142,7 @@ function mtCalc(reset) {
   const R = tp && lv15 != null ? Math.abs(tp - px) / Math.abs(px - lv15) : null;
   const row = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
   el("mtOut").innerHTML = row("Price", `${nfx(px, dig)}`, `${buy ? "buy at the ask" : "sell at the bid"} · as of the /app data -- the desk re-checks live`)
-    + row("Your limit", `<b>${pct}%</b> of $${nfx(bal, 2)} = $${nfx(lim, 2)}`, `${/XAU/.test(sym) ? (tier ? "gold: 50% from $500" : "gold: 100% until $500, then 50%") : "JPN225: 20%, always"} · already open in ${MKN(sym)}: $${nfx(used, 2)}`)
+    + row("Your limit", `<b>${pct}%</b> of $${nfx(bal, 2)} = $${nfx(lim, 2)}`, `${/XAU/.test(sym) ? (G.bk ? `gold: growth $${nfx(G.bk.growth, 0)} at ${G.bk.gpct}% + investment $${nfx(G.bk.investment, 0)} at 100%` : tier ? "gold: 50% from $500" : "gold: 100% until $500, then 50%") : "JPN225: 20%, always"} · already open in ${MKN(sym)}: $${nfx(used, 2)}`)
     + row("Most you can send now", `<b>${nfx(mx, 2)} lot</b>`, `at the ${cp}% calc stop`)
     + row(`Stop sent with the order (${cp}%)`, `<b>${nfx(stop, dig)}</b><div class="muted">lose $${nfx(loss, 2)} = ${nfx(100 * loss / (bal || 1), 0)}% of the balance</div>`, "you move it later (buttons below or MT5)")
     + (lv15 != null ? row("Your 1.5× exit", `${nfx(lv15, dig)}<div class="muted">lose $${nfx(loss15, 2)} = ${nfx(100 * loss15 / (bal || 1), 0)}%</div>`, `1.5 × the daily move = ${nfx(s15, 2)}%`) : "")
