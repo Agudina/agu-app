@@ -607,8 +607,8 @@ const VIEWS = {
         const m2 = v => "$" + nfx(v, 2), P2 = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
         const rw = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
         h += `<div class="card"><h2>💰 Your gold money <span class="muted" style="text-transform:none;font-weight:400">· two parts, one account</span></h2>
-          ${rw("🌱 <b>Growth</b>", `<b>${m2(B.growth)}</b><div class="muted">risks ${B.gpct}% = ${m2(B.rg)}</div>`, "100% until this part reaches $500, then 50%")}
-          ${rw("💼 <b>Investment</b>", `<b>${m2(B.investment)}</b><div class="muted">risks ${B.ipct}% = ${m2(B.ri)}</div>`, "100% until this part reaches $500, then 50% · funded from your wage")}
+          ${rw("🌱 <b>Growth</b>", `<b>${m2(B.growth)}</b><div class="muted">risks ${B.gpct}% = ${m2(B.rg)}</div>`, B.locked ? "locked at 50% since the $1,000 split" : "100% until this part reaches $500, then 50% · at a $1,000 balance: $500 / $500, both 50%")}
+          ${rw("💼 <b>Investment</b>", `<b>${m2(B.investment)}</b><div class="muted">risks ${B.ipct}% = ${m2(B.ri)}</div>`, B.locked ? "locked at 50% since the $1,000 split" : "100% until this part reaches $500, then 50%")}
           ${rw("<b>Gold limit</b>", `<b>${m2(B.risk)}</b><div class="muted">${B.pct == null ? "–" : B.pct + "% of the balance"}</div>`, "at the 6% calc stop · the calculator uses this")}
           ${rw("🏧 <b>Investment payout</b>", `<b>${m2(B.inv_payout || 0)}</b>`, "50% of this month's investment profit above its high point, paid at the month close")}
           ${rw("➡️ <b>Growth 25%</b>", "to the edges account 110809", "each month end · 75% keeps building growth")}
