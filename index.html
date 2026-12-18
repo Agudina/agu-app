@@ -601,6 +601,27 @@ const VIEWS = {
     if (W && W[1]) h += `<div class="card alert"><h2>⚠️ Deep dip warning</h2>
       ${row(`Day <b>${W[2] ?? "?"}</b> in the deep zone`, P(W[2] === 1 ? "NEW" : "ongoing", "r"), "gold 6%+ below its 50-day")}
       <div class="sub">Bigger swings BOTH ways here (2008 turns: -601 / +1,049 bp). Do NOT buy the dip itself (Deep is paper). The TURN is the trade, and the stop matters most in this zone.</div></div>`;
+    // POWER_V1 (18 Dec 2026, Agu: "a system that tells us the side currently holding the market power")
+    { const Q = S.pw || {};
+      if (Q.v) {
+        const col = Q.v === "SELLERS" ? "r" : Q.v === "BUYERS" ? "g" : "y", Pp = (t, c) => `<span class="pill ${c || ""}">${esc(t)}</span>`;
+        const rw = (l, r, sub) => `<div class="row"><div class="l" style="flex-direction:column;align-items:flex-start;gap:0"><span>${l}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="r wrap">${r}</div></div>`;
+        const pos = Math.max(0, Math.min(100, 50 + (Q.s || 0) / 2));
+        const bar = `<div style="position:relative;height:10px;border-radius:5px;margin:8px 0 2px 0;background:linear-gradient(90deg,#e5534b 0%,#e5534b 32%,#d4a72c 32%,#d4a72c 68%,#3fb950 68%,#3fb950 100%);opacity:.85"><div style="position:absolute;left:calc(${pos}% - 2px);top:-4px;width:4px;height:18px;border-radius:2px;background:var(--text)"></div></div>
+          <div class="sub" style="display:flex;justify-content:space-between"><span>sellers −100</span><span>contested</span><span>buyers +100</span></div>`;
+        const NM = {trend: "Trend (vs 50-day)", strike: "Last strike (1.5×)", run: "Progressive run", structure: "Highs & lows", defence: "Wick defence"};
+        const P = Q.p || {}, Wy = Q.w || {}, L = Q.l || [], T = Q.t || [];
+        const pc = v => `<span class="${v > 0.15 ? "pos" : v < -0.15 ? "neg" : "muted"}">${v > 0.15 ? "buyers" : v < -0.15 ? "sellers" : "neutral"}</span>`;
+        h += `<div class="card"><h2>⚖️ Gold market power <span class="muted" style="text-transform:none;font-weight:400">· your daily rules · close of ${esc(Q.d || "")}</span></h2>
+          <div class="grid2"><div class="kpi"><span class="muted">Side in control</span><span class="big">${Pp(Q.v, col)}</span><span class="muted">score ${sgn(Q.s || 0, 0)}</span></div>
+          <div class="kpi"><span class="muted">Gold now</span><span class="big">${nfx(T[0], 1)}</span><span class="muted">${T[1] == null ? "" : sgn(T[1], 2) + "% today"}${T[2] == null ? "" : " = " + sgn(T[2], 1) + "×"}</span></div></div>
+          ${bar}
+          ${Object.keys(NM).map(k => rw(`<b>${NM[k]}</b>`, pc(P[k] || 0), esc(Wy[k] || ""))).join("")}
+          ${rw("⬆️ Buyers' bar (overturn, +1.5×)", `<b>${nfx(L[3], 1)}</b>`, T[3] == null ? "" : `${sgn(T[3], 2)}% from now · a close above = buyers strike`)}
+          ${rw("⬇️ Sellers' bar (−1.5×)", `<b>${nfx(L[4], 1)}</b>`, T[4] == null ? "" : `${sgn(T[4], 2)}% from now · a close below = sellers strike again`)}
+          ${rw("Last swing low / high", `${nfx(L[5], 1)} / ${nfx(L[6], 1)}`, `50-day ${nfx(L[1], 1)} · normal daily move ${nfx(L[2], 2)}%`)}
+          ${(Q.h || []).length ? `<div class="sub" style="margin-top:4px">Last closes: ${(Q.h || []).map(x => `${esc(x[0])} ${sgn(x[1], 0)}`).join(" · ")}</div>` : ""}
+          <div class="sub">Telegram tells you when control changes side. A reading of who is in control, not a forecast (its history test is pending). Updated ${esc(Q.ck || "")} UTC.</div></div>`; } }
     // BUCKETS_V1 (16 Dec 2026, Agu): money tagged INVESTMENT risks 100%, GROWTH 50% once the growth part reaches $500
     { const B = (S.gstop || {}).bk;
       if (B) {
