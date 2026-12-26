@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Agu Control</title>
+<!-- AGU_LOCKED_V1: the real page is in app.bin, encrypted. Only a link from your bot carries the key. -->
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center;
+         background: var(--tg-theme-bg-color, #0f1115); color: var(--tg-theme-text-color, #e8eaed);
+         font: 16px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+</style>
+</head>
+<body>
+<p id="m">Opening Agu Control…</p>
+<script>
+(async () => {
+  const B = "a7495ed2afe6";
+  const say = t => { document.getElementById("m").textContent = t; };
+  const h = location.hash, km = h.match(/[#&]k=([A-Za-z0-9_-]{43})(?=&|$)/);
+  if (!km) { say("Locked. Open Agu Control from your Telegram bot."); return; }
+  const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "="), c => c.charCodeAt(0));
+  let key;
+  try { key = await crypto.subtle.importKey("raw", bytes(km[1]), "AES-GCM", false, ["decrypt"]); }
+  catch (e) { say("This browser can't open the locked app."); return; }
+  const open = async name => {
+    const r = await fetch(name + "?v=" + B, {cache: "no-store"});
+    if (!r.ok) throw new Error("missing " + name);
+    const b = new Uint8Array(await r.arrayBuffer());
+    return crypto.subtle.decrypt({name: "AES-GCM", iv: b.slice(0, 12), additionalData: new TextEncoder().encode("agu1:" + name)}, key, b.slice(12));
+  };
+  let page;
+  try { page = new TextDecoder().decode(await open("app.bin")); }
+  catch (e) {
+    say(e && e.name === "OperationError" ? "This link doesn't open this version. Send /app in Telegram for a new one."
+                                         : "Couldn't load Agu Control. Check your connection and send /app again.");
+    return;
+  }
+  const real = window.fetch.bind(window);
+  window.fetch = (u, o) => String(u).split(/[?#]/)[0].replace(/^\.\//, "") === "learn.db" ? open("learn.bin").then(b => new Response(b)) : real(u, o);
+  try { history.replaceState(null, "", location.pathname + location.search + h.replace(km[0], km[0][0] === "#" ? "#" : "").replace(/^#&/, "#")); } catch (e) {}
+  document.open(); document.write(page); document.close();
+})();
+</script>
+</body>
+</html>
